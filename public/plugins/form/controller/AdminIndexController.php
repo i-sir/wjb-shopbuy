@@ -160,25 +160,24 @@ class AdminIndexController extends PluginAdminBaseController
     {
         $parm = $this->request->param();
 
-
+        //读取域名
         $domain_name_url   = cmf_config('domain_name') . '/plugin/form/AdminIndex/settingPost';//线上域名
         $local_domain_name = cmf_config('local_domain_name') . '/plugin/form/AdminIndex/settingPost';//本地域名
         $http_type         = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https')) ? 'https://' : 'http://';
         $domain_url        = $http_type . $_SERVER['SERVER_NAME'];
 
+        //回去url地址
         if ($domain_url == cmf_config('domain_name')) $visit_url = $local_domain_name;//线上访问本地
         if ($domain_url == cmf_config('local_domain_name')) $visit_url = $domain_name_url;//本地访问线上
 
 
+        //存入数据库
         if (isset($parm['model_name']) && $parm['model_name']) Db::name('form_model')->insert(['json_params' => serialize($parm), 'type' => 1]);
         $json_params = Db::name('form_model')->where('type', '=', 1)->order('id desc')->find();
         $parm_new    = unserialize($json_params['json_params']);
         unset($parm);
         $parm = $parm_new;
-        Log::write('settingPost:parm_new');
-        Log::write($parm_new);
-        Log::write('settingPost:parm_new-parm');
-        Log::write($parm);
+
 
         if (!$parm['model_name']) $this->error('请输入 controller/model 名字');
 
@@ -444,17 +443,16 @@ class AdminIndexController extends PluginAdminBaseController
             $val['type']  = $this->get_label($val);
 
 
+            //默认备注信息
+            $val['comment_name'] = $val['COLUMN_COMMENT'];
+
             //备注信息,后面生成信息使用
             $val['comment_name_remark'] = $val['COLUMN_COMMENT'];
-
-
-            if (strpos($val['COLUMN_COMMENT'], ',') !== false) {
-                $val['COLUMN_COMMENT'] = substr($val['COLUMN_COMMENT'], 0, strpos($val['COLUMN_COMMENT'], ','));
+            if ($val['DATA_TYPE'] == 'tinyint') {
+                $comment_name_remark        = $this->getParams($val['COLUMN_COMMENT'], ':')[0];
+                $val['COLUMN_COMMENT']      = $comment_name_remark;
+                $val['comment_name_remark'] = $comment_name_remark;
             }
-
-
-            //备注信息
-            $val['comment_name'] = $val['COLUMN_COMMENT'];
 
 
             //default
@@ -517,11 +515,9 @@ class AdminIndexController extends PluginAdminBaseController
                 }
             }
 
-
         }
         //foreach 循环字段结束
-        //        dump($fields);
-        //        exit();
+
 
         //如果需要数字转文字,  处理   字段名_text文字格式
         $init_field_value        = $this->get_init_field_text($fields);
@@ -595,7 +591,7 @@ class AdminIndexController extends PluginAdminBaseController
      */
     public function translate($value = 'undefined')
     {
-        $translate = new \init\Translate();
+        $translate = new \init\TranslateInit();
         $result    = $translate->translate($value, 'en', 'zh');
 
         if (isset($result['trans_result']) && !empty($result['trans_result'])) return $result['trans_result'][0]['dst'];
@@ -654,7 +650,9 @@ class AdminIndexController extends PluginAdminBaseController
         $init_field_text = '';
         foreach ($fields as $key => $val) {
             if ($val['DATA_TYPE'] == 'tinyint') {
-                $comment_name_remark = $this->getParams($val['comment_name_remark']);
+                $comment_name = $this->getParams($val['comment_name'], ':');
+                if (!isset($comment_name[1]) || empty($comment_name[1])) break; // 退出循环
+                $comment_name_remark = $this->getParams($comment_name[1]);
                 //处理数组值
                 $temporary_value = '';
                 foreach ($comment_name_remark as $k => $v) {
@@ -663,10 +661,11 @@ class AdminIndexController extends PluginAdminBaseController
                     $temporary_value .= "$v_key=>'$v_value',";
                 }
                 $temporary_value = rtrim($temporary_value, ",");
-                $init_field      .= "public $" . "{$val['COLUMN_NAME']} =[{$temporary_value}];\n";
-                $init_field_text .= '$item' . "['{$val['COLUMN_NAME']}_text']=" . '$this->' . "{$val['COLUMN_NAME']}" . '[$item' . "['{$val['COLUMN_NAME']}']];\n";
+                $init_field      .= "public $" . "{$val['COLUMN_NAME']} =[{$temporary_value}];//$comment_name[0] \n";
+                $init_field_text .= '$item' . "['{$val['COLUMN_NAME']}_text']=" . '$this->' . "{$val['COLUMN_NAME']}" . '[$item' . "['{$val['COLUMN_NAME']}']];//$comment_name[0] \n";
             }
         }
+
 
         return ['init_field' => $init_field, 'init_field_text' => $init_field_text];
     }
@@ -1156,7 +1155,7 @@ EOF;
 
                 if ($v['type'] == 'images') {
                     //列表图片处理
-                    $find_admin_images .= "if(\$item['{$name}']) \$item['{$name}']=\$this->getParams(',',\$item['{$name}']);\n";
+                    $find_admin_images .= "if(\$item['{$name}']) \$item['{$name}']=\$this->getParams(\$item['{$name}']);\n";
                     $find_images       .= "if(\$item['{$name}']) \$item['{$name}']=\$this->getImagesUrl(\$item['{$name}']);\n";
                     $find_images_list  .= "if(\$item['{$name}']) \$item['{$name}']=\$this->getImagesUrl(\$item['{$name}']);\n";
                     $edit_images       .= "if(\$params['{$name}']) \$params['{$name}']=\$this->setParams(\$params['{$name}']);\n";
@@ -1515,8 +1514,8 @@ EOF;
         $test_environment = "{$domain_name_api}/api/wxapp/{$api_url}/index";
 
 
-        $InitName         = "{$controllers}Init";
-        $InitModel        = "{$controllers}Model";
+        $InitName  = "{$controllers}Init";
+        $InitModel = "{$controllers}Model";
 
 
         $root_menu_name = '';
@@ -1603,7 +1602,7 @@ EOF;
          *    @OA\Parameter(
          *         name="{$v['COLUMN_NAME']}",
          *         in="query",
-         *         description="{$v['comment_name_remark']}",
+         *         description="{$v['COLUMN_COMMENT']}",
          *         required=false,
          *         @OA\Schema(
          *             type="string",

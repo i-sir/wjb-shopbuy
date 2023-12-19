@@ -28,7 +28,8 @@ class ExcelController extends AuthController
      */
     public function memberExcelImport()
     {
-        $heads = ['phone', 'pass', 'username', 'identity', 'identity_id', 'unit', 'train', 'course'];//导入头部对应数据库字段  A-Z 按顺序
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+        $heads       = ['phone', 'pass', 'username', 'identity', 'identity_id', 'unit', 'train', 'course'];//导入头部对应数据库字段  A-Z 按顺序
 
         if ($this->request->isPost()) {
             $my_file = $_FILES['my_file'];
@@ -89,7 +90,7 @@ class ExcelController extends AuthController
                 }
 
 
-                Db::name('member')->strict(false)->insertAll($insert);
+                $MemberModel->strict(false)->insertAll($insert);
             }
 
             $this->success("导入成功,请手动刷新");

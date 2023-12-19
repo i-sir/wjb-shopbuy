@@ -5,9 +5,9 @@ namespace init;
 /**
  * 处理分销规则
  */
-class Commission
+class CommissionInit
 {
-
+ 
     /**
      * 处理订单分销,加佣金
      * @param $order_num 订单号

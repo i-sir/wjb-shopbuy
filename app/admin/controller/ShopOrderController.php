@@ -53,6 +53,8 @@ class ShopOrderController extends BaseController
         foreach ($params as $k => $v) {
             $this->assign($k, $v);
         }
+        $this->assign("excel", $params);//导出使用
+
 
     }
 
@@ -84,40 +86,16 @@ class ShopOrderController extends BaseController
         $ShopOrderInit  = new \init\ShopOrderInit();//订单管理
         $ShopOrderModel = new \initmodel\ShopOrderModel();//订单管理
 
-        $this->assign("excel", $params);//导出使用
-
 
         $where = [];
-
-        if ($params['name']) {
-            $where[] = ['order_num', 'like', "%{$params['name']}%"];
-            $this->assign("name", $params['name']);
-        }
-
-
-        if ($params['order_num']) {
-            // $where[] = ['order_num', '=', $params['order_num']];
-            $where[] = ['order_num', 'like', "%{$params['order_num']}%"];
-            $this->assign("order_num", $params['order_num']);
-        }
-
-
-        if ($params['goods_name']) {
-            $where[] = ['goods_name', '=', $params['goods_name']];
-            $this->assign("goods_name", $params['goods_name']);
-        }
-
+        if ($params['name']) $where[] = ['order_num', 'like', "%{$params['name']}%"];
+        if ($params['order_num']) $where[] = ['order_num', 'like', "%{$params['order_num']}%"];
+        if ($params['goods_name']) $where[] = ['goods_name', '=', $params['goods_name']];
+        if ($params['status']) $where[] = ['status', '=', $params['status']];
         if ($params['order_date']) {
             $order_date_arr = explode(' - ', $params['order_date']);
             $where[]        = $this->getBetweenTime($order_date_arr[0], $order_date_arr[1]);
-            $this->assign("order_date", $params['order_date']);
         }
-
-        if ($params['status']) {
-            $where[] = ['status', '=', $params['status']];
-            $this->assign("status", $params['status']);
-        }
-
         //if (empty($params['status'])) $where[] = ['status', 'in', [2, 3]];
 
 
@@ -246,6 +224,60 @@ class ShopOrderController extends BaseController
     }
 
 
+    //发货
+    public function send()
+    {
+        $params        = $this->request->param();
+        $ShopOrderInit = new \init\ShopOrderInit();//订单管理
+        $where         = [];
+        $where[]       = ['id', '=', $params['id']];
+        $result        = $ShopOrderInit->get_find($where);
+        if (empty($result)) $this->error("暂无数据");
+        $toArray = $result->toArray();
+        foreach ($toArray as $k => $v) {
+            $this->assign($k, $v);
+        }
+
+        //快递公司
+        $express = Db::name('express')->select();
+        $this->assign('express', $express);
+
+        return $this->fetch();
+    }
+
+    //发货提交
+    public function send_post()
+    {
+        $ShopOrderInit = new \init\ShopOrderInit();//订单管理
+
+        $params = $this->request->param();
+        $info   = $ShopOrderInit->get_find(['id' => $params['id']]);
+        if (empty($info)) $this->error('订单信息错误');
+
+        //快递信息
+        $express_info = Db::name('express')->find($params['exp_id']);
+
+        //更改订单信息
+        $params['exp_name']  = $express_info['name'];//快递名称
+        $params['status']    = 4;
+        $params['send_time'] = time();
+        $ShopOrderInit->edit_post($params);
+
+
+        //微信支付&发货
+        //        if ($info['pay_type']) {
+        //            //发货
+        //            $openid = $info['openid'];
+        //            $WeChat = new \plugins\weipay\lib\WeChatPlugin();
+        //            $res    = $WeChat->uploadShippingInfo($info['pay_order_num'], $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
+        //            if ($res['code'] != 1) Log::write('uploadShippingInfo-' . $res['msg'], $info['pay_order_num']);
+        //        }
+
+        $this->success('发货成功');
+    }
+
+
+
     //删除
     public function delete()
     {
@@ -269,11 +301,11 @@ class ShopOrderController extends BaseController
     }
 
 
+
     //修改推荐
     public function recommend_post()
     {
-        $params = $this->request->param();
-
+        $params        = $this->request->param();
         $is_recommend  = $this->request->param('is_recommend');
         $ShopOrderInit = new \init\ShopOrderInit();//订单管理
 

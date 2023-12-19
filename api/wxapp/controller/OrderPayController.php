@@ -2,8 +2,6 @@
 
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
-use api\wxapp\model\OrderPayModel;
 use plugins\weipay\lib\PayController;
 use think\facade\Db;
 use think\facade\Log;
@@ -67,9 +65,11 @@ class OrderPayController extends AuthController
 
         $amount    = $order['amount'] ?? 0.01;
         $order_num = $order['order_num'] ?? cmf_order_sn(6);
-        $order_num = OrderPayModel::add($order_num, $amount);
 
-        $res = $Pay->wx_pay_mini($order_num, $amount, $openid);
+        //支付记录插入一条记录
+        $OrderPayModel = new \initmodel\OrderPayModel();
+        $order_num     = $OrderPayModel->add($order_num, $amount);
+        $res           = $Pay->wx_pay_mini($order_num, $amount, $openid);
 
 
         if ($res['code'] != 1) $this->error($res['msg']);
@@ -221,10 +221,11 @@ class OrderPayController extends AuthController
     {
         $params = $this->request->param();
         //给用户退款
-        $Pay       = new PayController();
-        $order_num = OrderPayModel::add($params['order_num'], 0, 2, 0, 1);
-        $res       = $Pay->wx_pay_refund($order_num, $params['amount']);
-        $res       = json_decode($res['data'], true);
+        $Pay           = new PayController();
+        $OrderPayModel = new \initmodel\OrderPayModel();
+        $order_num     = $OrderPayModel->add($params['order_num'], 0, 2, 0, 1);
+        $res           = $Pay->wx_pay_refund($order_num, $params['amount']);
+        $res           = json_decode($res['data'], true);
         if (!isset($res['amount'])) $this->error($res['message']);
 
         $this->success('请求成功', $res);

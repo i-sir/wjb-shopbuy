@@ -9,7 +9,7 @@ use think\Image;
 /**
  * 生成二维码
  */
-class Qr
+class QrInit
 {
 
     /**

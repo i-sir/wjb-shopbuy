@@ -1,6 +1,6 @@
 <?php
 
-namespace api\wxapp\model;
+namespace initmodel;
 
 use think\Model;
 

@@ -9,7 +9,7 @@ use think\facade\Cache;
 /**
  * 定时任务
  */
-class Task
+class TaskInit
 {
 
     public function index()
@@ -25,8 +25,9 @@ class Task
      */
     public function operation_vip()
     {
+        $MemberModel = new \initmodel\MemberModel();//用户管理
         //操作vip   vip_time vip到期时间
-        Db::name('member')->where('vip_time', '<', time())->update(['is_vip' => 0]);
+        $MemberModel->where('vip_time', '<', time())->update(['is_vip' => 0]);
     }
 
 }

@@ -8,7 +8,6 @@
 
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
 use plugins\weipay\lib\PayController;
 use think\facade\Db;
 use think\facade\Log;
@@ -74,7 +73,8 @@ class NotifyController extends AuthController
              * 处理订单状态
              */
             if ($order_pay['order_type'] == 1) {
-                $order = $order_pay['order_num'];
+                $order  = $order_pay['order_num'];
+                $result = false;//更新订单状态
             }
 
 
@@ -87,7 +87,7 @@ class NotifyController extends AuthController
 
 
             ob_clean();
-            return $Pay->wx_pay_success();
+            if ($result) return $Pay->wx_pay_success();
 
         } else {
             Log::write('event_type:' . $data['event_type']);

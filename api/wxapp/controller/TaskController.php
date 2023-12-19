@@ -14,7 +14,6 @@ namespace api\wxapp\controller;
  * )
  */
 
-use init\Task;
 use think\facade\Db;
 use think\facade\Log;
 use think\facade\Cache;
@@ -33,7 +32,7 @@ class TaskController
      */
     public function index()
     {
-        $task = new Task();
+        $task = new \init\TaskInit();
         $task->operation_vip();//处理vip
 
 

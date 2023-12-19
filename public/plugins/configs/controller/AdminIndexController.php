@@ -43,7 +43,7 @@ class AdminIndexController extends PluginAdminBaseController
     {
         $value = $this->request->param('value');
 
-        $translate = new \init\Translate();
+        $translate = new \init\TranslateInit();
         $result    = $translate->translate($value);
 
         if (isset($result) && $result) {

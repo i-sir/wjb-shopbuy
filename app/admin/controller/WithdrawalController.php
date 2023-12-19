@@ -2,8 +2,6 @@
 
 namespace app\admin\controller;
 
-use api\wxapp\model\MemberModel;
-use api\wxapp\model\MemberWithdrawalModel;
 use think\db\Query;
 use think\facade\Db;
 
@@ -15,8 +13,6 @@ class WithdrawalController extends BaseController
     {
         parent::initialize();
 
-        $this->model = new MemberWithdrawalModel();
-
         $this->type_array   = [1 => '支付宝', 2 => '微信'];
         $this->status_array = [1 => '待审核', 2 => '已审核', 3 => '已拒绝'];
     }
@@ -27,7 +23,8 @@ class WithdrawalController extends BaseController
      */
     public function index()
     {
-        $params = $this->request->param();
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+        $params                = $this->request->param();
 
         $where[] = ['w.id', '>', 0];
 
@@ -36,7 +33,7 @@ class WithdrawalController extends BaseController
         if (isset($params['status']) && $params['status']) $where[] = ['w.status', '=', $params['status']];
 
 
-        $list = $this->model
+        $list = $MemberWithdrawalModel
             ->alias("w")
             ->join("member m", "w.user_id=m.id")
             ->field("w.*,m.nickname,m.avatar,m.phone")
@@ -74,19 +71,21 @@ class WithdrawalController extends BaseController
         // 启动事务
         Db::startTrans();
 
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+        $MemberModel           = new \initmodel\MemberModel();//用户管理
         $params                = $this->request->param();
         $params['update_time'] = time();
 
 
-        $record = $this->model->where('id', $params['id'])->find();
+        $record = $MemberWithdrawalModel->where('id', $params['id'])->find();
         if ($record['status'] != 1) $this->error("已处理不能重复处理!");
 
 
-        $result = $this->model->where('id', $params['id'])->strict(false)->update($params);
+        $result = $MemberWithdrawalModel->where('id', $params['id'])->strict(false)->update($params);
 
 
         if ($result) {
-            if ($params['status'] == 3) MemberModel::inc_balance($record['user_id'], $record['price'], '提现驳回:' . $params['refuse'], 0, $record['order_num']);
+            if ($params['status'] == 3) $MemberModel->inc_balance($record['user_id'], $record['price'], '提现驳回:' . $params['refuse'], 0, $record['order_num']);
 
             // 提交事务
             Db::commit();
@@ -103,8 +102,9 @@ class WithdrawalController extends BaseController
      */
     public function delete_withdrawal()
     {
-        $data   = $this->request->param();
-        $result = $this->model->where('id', $data['id'])->delete();
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+        $params                  = $this->request->param();
+        $result                = $MemberWithdrawalModel->where('id', $params['id'])->delete();
         if ($result) {
             $this->success("删除成功!");
         } else {
@@ -115,9 +115,10 @@ class WithdrawalController extends BaseController
 
     public function refuse()
     {
-        $id = $this->request->param('id');
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+        $id                    = $this->request->param('id');
 
-        $result = $this->model->find($id);
+        $result = $MemberWithdrawalModel->find($id);
         if (empty($result)) {
             $this->error("not found data");
         }

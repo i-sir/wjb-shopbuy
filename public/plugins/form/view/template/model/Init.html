@@ -35,7 +35,7 @@ class %InitName% extends Base
             ->where($where)
             ->order($order)
             ->field($this->listField)
-            ->limit($params['limit'] ?? 10000)
+            ->limit($params["limit"] ?? 10000)
             ->select()
             ->%use%  {
 
@@ -48,9 +48,9 @@ class %InitName% extends Base
                 %user_info_list%
 
 
-                if ($params['is_export']) {
+                if ($params["is_export"]) {
                 //导出数据处理
-                $item['create_time'] = date('Y-m-d H:i:s', $item['create_time']);
+                $item["create_time"] = date("Y-m-d H:i:s", $item["create_time"]);
                 }
 
                 return $item;
@@ -73,7 +73,7 @@ class %InitName% extends Base
         * @param $is_admin 访问类型
         * @return mixed
         */
-        public function get_list_paginate($where=[], $order='id desc', $params = [], $is_admin = false)
+        public function get_list_paginate($where=[], $order="id desc", $params = [], $is_admin = false)
         {
                 $%ModelName% = %InitModel% //%table_result_name%  (ps:InitModel)
                 %member_model%
@@ -84,7 +84,7 @@ class %InitName% extends Base
                 ->where($where)
                 ->order($order)
                 ->field($this->listField)
-                ->paginate(['list_rows' => $params['page_size'] ?? 15, 'query' => $params])
+                ->paginate(["list_rows" => $params["page_size"] ?? 15, "query" => $params])
                 ->%use% {
 
 
@@ -197,19 +197,17 @@ class %InitName% extends Base
         public function edit_post($params)
         {
             $%ModelName% = %InitModel% //%table_result_name%  (ps:InitModel)
-            $item  = $this->get_find(['id'=>$params['id']]);
+            $item  = $this->get_find(["id"=>$params["id"]]);
 
 
-            if (!empty($params['id'])) {
+            if (!empty($params["id"])) {
             //编辑
-            $params['update_time'] = time();
-            $params['updatetime']  = time();
+            $params["update_time"] = time();
             $result                = $%ModelName%->strict(false)->update($params);
-            if($result) $result = $params['id'];
+            if($result) $result = $params["id"];
             } else {
             //添加
-            $params['create_time'] = time();
-            $params['createtime']  = time();
+            $params["create_time"] = time();
             $result                = $%ModelName%->strict(false)->insert($params,true);
             }
 
@@ -226,19 +224,17 @@ class %InitName% extends Base
         public function edit_post_two($params)
         {
             $%ModelName% = %InitModel% //%table_result_name%  (ps:InitModel)
-            $item  = $this->get_find(['id'=>$params['id']]);
+            $item  = $this->get_find(["id"=>$params["id"]]);
 
 
-            if (!empty($params['id'])) {
+            if (!empty($params["id"])) {
             //编辑
-            $params['update_time'] = time();
-            $params['updatetime']  = time();
+            $params["update_time"] = time();
             $result                = $%ModelName%->strict(false)->update($params);
-            if($result) $result = $params['id'];
+            if($result) $result = $params["id"];
             } else {
             //添加
-            $params['create_time'] = time();
-            $params['createtime']  = time();
+            $params["create_time"] = time();
             $result                = $%ModelName%->strict(false)->insert($params,true);
             }
 
@@ -278,7 +274,7 @@ class %InitName% extends Base
 
             if ($type == 1) $result = $%ModelName%->where($where)->delete();//真实删除
 
-            if ($type == 2) $result = $%ModelName%->where($where)->strict(false)->update(['delete_time' => time()]);//软删除
+            if ($type == 2) $result = $%ModelName%->where($where)->strict(false)->update(["delete_time" => time()]);//软删除
 
 
             return $result;
@@ -300,10 +296,10 @@ class %InitName% extends Base
             $%ModelName% = %InitModel% //%table_result_name%  (ps:InitModel)
 
             $where   = [];
-            $where[] = ['id', 'in', $id];//$id 为数组
+            $where[] = ["id", "in", $id];//$id 为数组
 
 
-            $params['update_time'] = time();
+            $params["update_time"] = time();
             $result = $%ModelName%->where($where)->strict(false)->update($params);//修改状态
 
             return $result;
@@ -323,8 +319,8 @@ class %InitName% extends Base
 
             foreach ($list_order as $k => $v) {
                 $where   = [];
-                $where[] = ['id', '=', $k];
-                $result  = $%ModelName%->where($where)->strict(false)->update(['list_order' => $v, 'update_time' => time()]);//排序
+                $where[] = ["id", "=", $k];
+                $result  = $%ModelName%->where($where)->strict(false)->update(["list_order" => $v, "update_time" => time()]);//排序
             }
 
             return $result;

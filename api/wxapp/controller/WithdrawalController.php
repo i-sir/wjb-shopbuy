@@ -8,8 +8,7 @@
 // +----------------------------------------------------------------------
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
-use api\wxapp\model\MemberWithdrawalModel;
+
 use think\facade\Db;
 
 error_reporting(0);
@@ -53,7 +52,8 @@ class WithdrawalController extends AuthController
      */
     public function find_withdrawal_list()
     {
-        $MemberWithdrawalModel = new \api\wxapp\model\MemberWithdrawalModel();
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+
 
         $this->checkAuth();
         $params = $this->request->param();
@@ -147,8 +147,9 @@ class WithdrawalController extends AuthController
      */
     public function add_withdrawal()
     {
-        $MemberWithdrawalModel = new \api\wxapp\model\MemberWithdrawalModel();
-        $MemberModel           = new \api\wxapp\model\MemberModel();
+        $this->checkAuth();
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+        $MemberModel = new \initmodel\MemberModel();//用户管理
 
 
         $this->checkAuth();
@@ -161,8 +162,7 @@ class WithdrawalController extends AuthController
 
 
         //先扣除指定金额
-        $member = $MemberModel->where('id', $this->user_id)->find();
-        if ($params['price'] > $member['balance']) $this->error('提现金额超出了可提现金额！');
+        if ($params['price'] > $this->user_info['balance']) $this->error('提现金额超出了可提现金额！');
 
 
         //计算手续费
@@ -195,7 +195,7 @@ class WithdrawalController extends AuthController
 
 
         if ($result) {
-            MemberModel::dec_balance($this->user_id, $recharge['price'], '用户提现', 0, $recharge['order_num']);
+            $MemberModel->dec_balance($this->user_id, $recharge['price'], '用户提现', 0, $recharge['order_num']);
             // 提交事务
             Db::commit();
 
@@ -211,16 +211,18 @@ class WithdrawalController extends AuthController
      */
     public function withdrawal_total()
     {
+        $MemberWithdrawalModel = new \initmodel\MemberWithdrawalModel();//提现管理
+
         //获取提现总金额
         $map2                  = [];
         $map2[]                = ['user_id', '=', $this->user_id];
         $map2[]                = ['status', 'in', [1, 2]];
-        $withdrawal_pass_total = MemberWithdrawalModel::where($map2)->sum('price');
+        $withdrawal_pass_total = $MemberWithdrawalModel->where($map2)->sum('price');
 
         $map3                    = [];
         $map3[]                  = ['user_id', '=', $this->user_id];
         $map3[]                  = ['status', '=', 3];
-        $withdrawal_refuse_total = MemberWithdrawalModel::where($map3)->sum('price');
+        $withdrawal_refuse_total = $MemberWithdrawalModel->where($map3)->sum('price');
 
         $user['withdrawal_total'] = round($withdrawal_pass_total - $withdrawal_refuse_total, 2);
     }

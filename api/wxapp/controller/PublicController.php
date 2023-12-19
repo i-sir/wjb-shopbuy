@@ -8,7 +8,6 @@
 // +----------------------------------------------------------------------
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
 use cmf\lib\Storage;
 use Exception;
 use OpenApi\Annotations as OA;
@@ -88,7 +87,6 @@ class PublicController extends AuthController
         dump(cmf_order_sn(6));
         exit();
     }
-
 
 
     /**
@@ -377,18 +375,15 @@ class PublicController extends AuthController
      */
     public function wx_app_login()
     {
-        $code = $this->request->param('code');
+        $MemberModel = new \initmodel\MemberModel();//用户管
+        $code        = $this->request->param('code');
         if (empty($code)) $this->error('code不能为空');
 
 
         $mini       = new Crypt($this->wx_config);
         $wxUserData = $mini->session($code);
-
-
         Log::write('wx_app_login:wxUserData');
         Log::write($wxUserData);
-
-
         if (empty($wxUserData) || empty($wxUserData['openid'])) $this->error('登陆失败!');
 
 
@@ -396,19 +391,19 @@ class PublicController extends AuthController
 
 
         if (empty($findUserInfo)) {
-            Db::name("member")->strict(false)->insert([
-                'nickname'    => $this->get_member_wx_nickname(),
-                'avatar'      => cmf_get_asset_url(cmf_config('app_logo')),
-                'openid'      => $wxUserData['openid'],
-                'create_time' => time(),
-                'login_time'  => time(),
-                'ip'          => get_client_ip(),
-                'login_city'  => $this->get_ip_to_city(),
-                'unionid'     => $wxUserData['unionid'],
-            ]);
+            $MemberModel->strict(false)
+                ->insert([
+                    'nickname'    => $this->get_member_wx_nickname(),
+                    'avatar'      => cmf_get_asset_url(cmf_config('app_logo')),
+                    'openid'      => $wxUserData['openid'],
+                    'create_time' => time(),
+                    'login_time'  => time(),
+                    'ip'          => get_client_ip(),
+                    'login_city'  => $this->get_ip_to_city(),
+                    'unionid'     => $wxUserData['unionid'],
+                ]);
         } else {
-            Db::name('member')
-                ->where(['openid' => $wxUserData['openid']])
+            $MemberModel->where(['openid' => $wxUserData['openid']])
                 ->strict(false)
                 ->update([
                     'unionid'     => $wxUserData['unionid'],
@@ -470,17 +465,14 @@ class PublicController extends AuthController
      */
     public function wx_app_silent_login()
     {
-        $params = $this->request->param();
-
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+        $params      = $this->request->param();
         if (empty($params['code'])) $this->error('code不能为空');
 
         $mini       = new Crypt($this->wx_config);
         $wxUserData = $mini->session($params['code']);
-
         Log::write('wx_app_silent_login:wxUserData');
         Log::write($wxUserData);
-
-
         if (empty($wxUserData) || empty($wxUserData['openid'])) $this->error('登陆失败!');
 
 
@@ -488,19 +480,19 @@ class PublicController extends AuthController
 
 
         if (empty($findUserInfo)) {
-            Db::name("member")->strict(false)->insert([
-                'nickname'    => $this->get_member_wx_nickname(),
-                'avatar'      => cmf_config('app_logo'),
-                'openid'      => $wxUserData['openid'],
-                'create_time' => time(),
-                'login_time'  => time(),
-                'ip'          => get_client_ip(),
-                'login_city'  => $this->get_ip_to_city(),
-                'unionid'     => $wxUserData['unionid'],
-            ]);
+            $MemberModel->strict(false)
+                ->insert([
+                    'nickname'    => $this->get_member_wx_nickname(),
+                    'avatar'      => cmf_config('app_logo'),
+                    'openid'      => $wxUserData['openid'],
+                    'create_time' => time(),
+                    'login_time'  => time(),
+                    'ip'          => get_client_ip(),
+                    'login_city'  => $this->get_ip_to_city(),
+                    'unionid'     => $wxUserData['unionid'],
+                ]);
         } else {
-            Db::name('member')
-                ->where(['openid' => $wxUserData['openid']])
+            $MemberModel->where(['openid' => $wxUserData['openid']])
                 ->strict(false)
                 ->update([
                     'unionid'     => $wxUserData['unionid'],
@@ -575,32 +567,28 @@ class PublicController extends AuthController
      */
     public function wx_app_phone()
     {
-        $params = $this->request->param();
-
+        $MemberModel  = new \initmodel\MemberModel();//用户管理
+        $params       = $this->request->param();
         $check_result = $this->validate($params, 'WxLogin');
         if ($check_result !== true) $this->error($check_result);
 
 
-        $mini = new Crypt($this->wx_config);
-
+        $mini       = new Crypt($this->wx_config);
         $wxUserData = $mini->userInfo($params['code'], $params['iv'], $params['encrypted_data']);
-
         Log::write('wx_app_phone:wxUserData');
         Log::write($wxUserData);
-
-
         if (empty($wxUserData)) $this->error('授权失败!');
 
 
         // 授权手机号
         $user_phone   = $wxUserData['purePhoneNumber'];
         $findUserInfo = $this->getUserInfoByOpenid($wxUserData['openid']);
-
         if (empty($findUserInfo)) $this->error('请先授权登录');
+
 
         $map   = [];
         $map[] = ['id', '=', $findUserInfo['id']];
-        Db::name('member')->where($map)->update(['phone' => $user_phone]);
+        $MemberModel->where($map)->update(['phone' => $user_phone]);
 
 
         //查询会员信息
@@ -671,19 +659,16 @@ class PublicController extends AuthController
      */
     public function wx_app_phone2()
     {
-        $params = $this->request->param();
-
+        $MemberModel  = new \initmodel\MemberModel();//用户管理
+        $params       = $this->request->param();
         $check_result = $this->validate($params, 'WxLogin');
         if ($check_result !== true) $this->error($check_result);
 
 
         $mini       = new Crypt($this->wx_config);
         $wxUserData = $mini->userInfo($params['code'], $params['iv'], $params['encrypted_data']);
-
         Log::write('wx_app_phone:wxUserData');
         Log::write($wxUserData);
-
-
         if (empty($wxUserData)) $this->error('授权失败!');
 
 
@@ -692,20 +677,20 @@ class PublicController extends AuthController
         $findUserInfo = $this->getUserInfoByOpenid($wxUserData['openid']);
 
         if (empty($findUserInfo)) {
-            Db::name("member")->strict(false)->insert([
-                'nickname'    => $this->get_member_wx_nickname(),
-                'avatar'      => cmf_get_asset_url(cmf_config('app_logo')),
-                'openid'      => $wxUserData['openid'],
-                'create_time' => time(),
-                'login_time'  => time(),
-                'ip'          => get_client_ip(),
-                'login_city'  => $this->get_ip_to_city(),
-                'phone'       => $user_phone,
-                'unionid'     => $wxUserData['unionid'],
-            ]);
+            $MemberModel->strict(false)
+                ->insert([
+                    'nickname'    => $this->get_member_wx_nickname(),
+                    'avatar'      => cmf_get_asset_url(cmf_config('app_logo')),
+                    'openid'      => $wxUserData['openid'],
+                    'create_time' => time(),
+                    'login_time'  => time(),
+                    'ip'          => get_client_ip(),
+                    'login_city'  => $this->get_ip_to_city(),
+                    'phone'       => $user_phone,
+                    'unionid'     => $wxUserData['unionid'],
+                ]);
         } else {
-            Db::name('member')
-                ->where(['openid' => $wxUserData['openid']])
+            $MemberModel->where(['openid' => $wxUserData['openid']])
                 ->strict(false)
                 ->update([
                     'phone'       => $user_phone,
@@ -770,7 +755,8 @@ class PublicController extends AuthController
      */
     public function h5_login()
     {
-        $params = $this->request->param();
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+        $params      = $this->request->param();
 
         if (empty($params['code'])) $this->error('code不能为空');
         if (empty($params['state'])) $this->error('state不能为空');
@@ -779,41 +765,40 @@ class PublicController extends AuthController
         $host      = $state_arr[2];
 
         $WeChat = new Oauth($this->wx_config);
-
         $return = $WeChat->getOauthAccessToken($params['code']);
-
         if (empty($return)) $this->error('登陆失败!');
 
 
         $h5_access_token = $return['access_token'];
         $openid          = $return['openid'];
-
-        $UserData = $WeChat->getUserInfo($h5_access_token, $openid);
-
+        $UserData        = $WeChat->getUserInfo($h5_access_token, $openid);
         Log::write('h5_login:UserData');
         Log::write($UserData);
 
 
         $findUserInfo = $this->getUserInfoByOpenid($openid);
         if (empty($findUserInfo)) {
-            Db::name("member")->strict(false)->insert([
-                'nickname'    => urldecode($UserData['nickname']),
-                'avatar'      => $UserData['headimgurl'],
-                'openid'      => $UserData['openid'],
-                'createtime'  => time(),
-                'create_time' => time(),
-                'login_time'  => time(),
-                'ip'          => get_client_ip(),
-                'login_city'  => $this->get_ip_to_city(),
-            ]);
+            $MemberModel->strict(false)
+                ->insert([
+                    'nickname'    => urldecode($UserData['nickname']),
+                    'avatar'      => $UserData['headimgurl'],
+                    'openid'      => $UserData['openid'],
+                    'createtime'  => time(),
+                    'create_time' => time(),
+                    'login_time'  => time(),
+                    'ip'          => get_client_ip(),
+                    'login_city'  => $this->get_ip_to_city(),
+                ]);
         } else {
-            Db::name("member")->strict(false)->where('openid', $openid)->update([
-                'nickname'   => urldecode($UserData['nickname']),
-                'avatar'     => $UserData['headimgurl'],
-                'login_time' => time(),
-                'ip'         => get_client_ip(),
-                'login_city' => $this->get_ip_to_city(),
-            ]);
+            $MemberModel->strict(false)
+                ->where('openid', $openid)
+                ->update([
+                    'nickname'   => urldecode($UserData['nickname']),
+                    'avatar'     => $UserData['headimgurl'],
+                    'login_time' => time(),
+                    'ip'         => get_client_ip(),
+                    'login_city' => $this->get_ip_to_city(),
+                ]);
         }
 
         header('Location:' . $http . $host . '/h5/#/pages/public/login?openid=' . $openid);
@@ -851,7 +836,7 @@ class PublicController extends AuthController
     {
         $url    = $this->request->param('url');
         $WeChat = new Script($this->wx_config);
-        $res    = $WeChat->getJsSign($url);
+        $res    = $WeChat->getJsSign(urldecode($url));
         $this->success("请求成功！", $res);
     }
 
@@ -977,7 +962,7 @@ class PublicController extends AuthController
         file_put_contents($path, $result);
         // 上传Oss储存
 
-        $eq        = new \init\Qr();
+        $eq        = new \init\QrInit();
         $rel_path2 = $eq->drawing($path, $params['pid']);//处理图片
         $storage   = cmf_get_option('storage');
         $storage   = new Storage($storage['type'], $storage['storages'][$storage['type']]);
@@ -1053,6 +1038,7 @@ class PublicController extends AuthController
      */
     public function add_user_pass()
     {
+        $MemberModel     = new \initmodel\MemberModel();//用户管
         $params          = $this->request->param();
         $params['phone'] = trim($params['phone']);
         if (empty($params['phone'])) $this->error("手机号不能为空！");
@@ -1066,7 +1052,7 @@ class PublicController extends AuthController
 
         $map          = [];
         $map[]        = ['phone', '=', $params['phone']];
-        $findUserInfo = Db::name("member")->where($map)->find();
+        $findUserInfo = $MemberModel->where($map)->find();
 
 
         if (empty($findUserInfo)) {
@@ -1078,7 +1064,9 @@ class PublicController extends AuthController
                 'pass'        => cmf_password($params['pass']),
                 'create_time' => time(),
             ];
-            Db::name('member')->strict(false)->insert($insert);
+            $MemberModel->strict(false)->insert($insert);
+
+
             $this->success("注册成功！");
         } else {
             $this->error("你已经注册过了！");
@@ -1127,6 +1115,7 @@ class PublicController extends AuthController
      */
     public function pass_login()
     {
+        $MemberModel     = new \initmodel\MemberModel();//用户管理
         $params          = $this->request->param();
         $params['phone'] = trim($params['phone']);
         if (empty($params['phone'])) $this->error("手机号不能为空！");
@@ -1134,25 +1123,17 @@ class PublicController extends AuthController
 
         $map          = [];
         $map[]        = ['phone', '=', $params['phone']];
-        $findUserInfo = Db::name("member")->where($map)->find();
-
-
+        $findUserInfo = $MemberModel->where($map)->find();
         if (empty($findUserInfo)) $this->error("用户不存在，请先注册！");
 
 
         if (cmf_compare_password($params['pass'], $findUserInfo['pass'])) {
             //查询会员信息
             $findUserInfo = $this->getUserInfoById($findUserInfo['id']);
-
-
             $this->success("登录成功！", $findUserInfo);
-
-
         } else {
             $this->error("密码错误！");
         }
-
-
     }
 
 
@@ -1197,25 +1178,19 @@ class PublicController extends AuthController
      */
     public function sms_login()
     {
+        $MemberModel     = new \initmodel\MemberModel();//用户管理
         $params          = $this->request->param();
         $params['phone'] = trim($params['phone']);
         if (empty($params['phone'])) $this->error("手机号不能为空！");
         if (empty($params['code'])) $this->error("验证码不能为空！");
 
-
-        $map   = [];
-        $map[] = ['phone', '=', $params['phone']];
-
-        $findUserInfo = Db::name("member")->where($map)->find();
+        $map          = [];
+        $map[]        = ['phone', '=', $params['phone']];
+        $findUserInfo = $MemberModel->where($map)->find();
 
         if (empty($findUserInfo)) $this->error("用户不存在，请先注册！");
-
-
         $result = cmf_check_verification_code($params['phone'], $params['code']);
-
-
         if ($result) $this->error($result);
-
 
         //查询会员信息
         $findUserInfo = $this->getUserInfoById($findUserInfo['id']);
@@ -1390,7 +1365,7 @@ class PublicController extends AuthController
     {
         $value = $this->request->param('value');
 
-        $translate = new \init\Translate();
+        $translate = new \init\TranslateInit();
         $result    = $translate->translate($value);
 
         if (isset($result) && $result) {

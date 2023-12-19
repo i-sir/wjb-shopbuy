@@ -3,7 +3,6 @@
 namespace app\admin\controller;
 
 use cmf\controller\AdminBaseController;
-use api\wxapp\model\MemberModel;
 use think\facade\Db;
 
 
@@ -33,7 +32,9 @@ class BaseController extends AdminBaseController
      */
     public function get_user_info($user_id)
     {
-        $item = Db::name('member')->where('id', '=', $user_id)->find();
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+
+        $item = $MemberModel->where('id', '=', $user_id)->find();
         if ($item) $item['avatar'] = cmf_get_asset_url($item['avatar']);
         return $item;
     }

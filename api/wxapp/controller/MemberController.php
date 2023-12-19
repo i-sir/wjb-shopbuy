@@ -5,7 +5,6 @@
 // +----------------------------------------------------------------------
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
 use think\facade\Db;
 
 header('Access-Control-Allow-Origin:*');
@@ -148,7 +147,7 @@ class MemberController extends AuthController
     {
         $this->checkAuth();
 
-        $this->MemberModel = new MemberModel();
+        $MemberModel = new \initmodel\MemberModel();//用户管理
 
 
         $params                = $this->request->param();
@@ -158,7 +157,7 @@ class MemberController extends AuthController
 
         //        $result = $this->validate($params, 'Member');
         //        if ($result !== true) $this->error($result);
- 
+
 
         if (empty($member)) $this->error("该会员不存在!");
         if ($member['pid']) unset($params['pid']);
@@ -170,7 +169,7 @@ class MemberController extends AuthController
             $params['pass'] = cmf_password($params['pass']);
         }
 
-        $result = $this->MemberModel->where('id', $member['id'])->strict(false)->update($params);
+        $result = $MemberModel->where('id', $member['id'])->strict(false)->update($params);
         if ($result) {
             $result = $this->getUserInfoById($this->user_id);
             $this->success("保存成功!", $result);
@@ -327,6 +326,7 @@ class MemberController extends AuthController
     public function find_team_list()
     {
         $this->checkAuth();
+        $MemberModel = new \initmodel\MemberModel();//用户管理
 
 
         $params  = $this->request->param();
@@ -336,28 +336,28 @@ class MemberController extends AuthController
         }
 
         if ($params['type'] == 2) {
-            $list = Db::name("member")
+            $list = $MemberModel
                 ->where("spid", $user_id)
                 ->field('*')
                 ->order("id desc")
                 ->paginate(10)
-                ->each(function ($item, $key) {
+                ->each(function ($item, $key) use ($MemberModel) {
                     $item['avatar']            = cmf_get_asset_url($item['avatar']);
-                    $item['child_total_fans']  = Db::name('member')->where('pid', $item['id'])->count(); //直接下级数
-                    $item['second_total_fans'] = Db::name('member')->where('spid', $item['id'])->count(); //间接下级数
+                    $item['child_total_fans']  = $MemberModel->where('pid', $item['id'])->count(); //直接下级数
+                    $item['second_total_fans'] = $MemberModel->where('spid', $item['id'])->count(); //间接下级数
 
                     return $item;
                 });
         } else {
-            $list = Db::name("member")
+            $list = $MemberModel
                 ->where("pid", $user_id)
                 ->field('*')
                 ->order("id desc")
                 ->paginate(10)
-                ->each(function ($item, $key) {
+                ->each(function ($item, $key) use ($MemberModel) {
                     $item['avatar']            = cmf_get_asset_url($item['avatar']);
-                    $item['child_total_fans']  = Db::name('member')->where('pid', $item['id'])->count(); //直接下级数
-                    $item['second_total_fans'] = Db::name('member')->where('spid', $item['id'])->count(); //间接下级数
+                    $item['child_total_fans']  = $MemberModel->where('pid', $item['id'])->count(); //直接下级数
+                    $item['second_total_fans'] = $MemberModel->where('spid', $item['id'])->count(); //间接下级数
 
                     return $item;
                 });
@@ -403,7 +403,7 @@ class MemberController extends AuthController
         $avatar   = cmf_get_asset_url($this->user_info['avatar']);
         $username = $this->user_info['username'];
 
-        $Qr    = new \init\Qr();
+        $Qr    = new \init\QrInit();
         $image = $Qr->drawing($wx, $username, $avatar);
 
         $this->success('请求成功', cmf_get_asset_url($image));

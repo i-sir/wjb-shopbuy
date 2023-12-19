@@ -15,6 +15,7 @@ class %model_name% extends Model{
 	protected $name = '%table_name%';//%table_result_name%
 
 	//软删除
+	protected $hidden            = ['delete_time'];
 	protected $deleteTime        = 'delete_time';
     protected $defaultSoftDelete = 0;
     use SoftDelete;

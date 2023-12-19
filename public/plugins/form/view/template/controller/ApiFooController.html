@@ -6,13 +6,14 @@ namespace api\wxapp\controller;
 
 %use_auth_controllers%
 
+
+
 error_reporting(0);
 
 
 
 class %controller_name%Controller extends AuthController{
 	
-
 
 
 	public function initialize(){
@@ -36,19 +37,20 @@ class %controller_name%Controller extends AuthController{
 
 	%api_index%
 	public function find_%api_function_name%_list()
-{%api_checkAuth%
+	{	%api_checkAuth%
 		$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 		$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
 
 		$params = $this->request->param();
-		$params['user_id'] = $this->user_id;
+		$params["user_id"] = $this->user_id;
 
 		$where=[];
 		%user_id_where%
+		if ($params["keyword"]) $where[] = ["%keyword%", "like", "%{$params['keyword']}%"];
+		if($params["status"]) $where[]=["status","=", $params["status"]];
 
-		if ($params['keyword']) $where[] = ['%keyword%', 'like', "%{$params['keyword']}%"];
 
-		$result = $%InitName%->%get_list%($where,'id desc',$params);
+		$result = $%InitName%->%get_list%($where,"id desc",$params);
 		if (empty($result)) $this->error("暂无信息!");
 
 		$this->success("请求成功!", $result);
@@ -63,13 +65,13 @@ class %controller_name%Controller extends AuthController{
 		$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
 
 	 	$params = $this->request->param();
-		$params['user_id'] = $this->user_id;
+		$params["user_id"] = $this->user_id;
 
 		$where   = [];
-		$where[] = ['id', '=', $params['id']];
+		$where[] = ["id", "=", $params["id"]];
 
         $result = $%InitName%->get_find($where,$params);
-		if (empty($result)) $this->error('暂无数据');
+		if (empty($result)) $this->error("暂无数据");
 
         $this->success("详情数据",$result);
     }
@@ -84,16 +86,15 @@ class %controller_name%Controller extends AuthController{
 
 
 		$params = $this->request->param();
-		$params['user_id']=$this->user_id;
-
-
-		if (empty($params['id'])) $msg = '添加成功';
-		if (!empty($params['id'])) $msg = '编辑成功';
+		$params["user_id"]=$this->user_id;
 
 
 		$result = $%InitName%->api_edit_post($params);
-		if (empty($result)) $this->error('失败请重试');
+		if (empty($result)) $this->error("失败请重试");
 
+
+		if (empty($params["id"])) $msg = "添加成功";
+		if (!empty($params["id"])) $msg = "编辑成功";
 		$this->success($msg);
 	}
 
@@ -103,12 +104,11 @@ class %controller_name%Controller extends AuthController{
 {
 		$%InitName% = new \init\%InitName%();//%table_result_name%    (ps:InitController)
 		$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 		$params      = $this->request->param();
 
 
-		$result = $%InitName%->delete_post($params['id']);
-		if (empty($result)) $this->error('失败请重试');
+		$result = $%InitName%->delete_post($params["id"]);
+		if (empty($result)) $this->error("失败请重试");
 
 		$this->success("删除成功");
 	}

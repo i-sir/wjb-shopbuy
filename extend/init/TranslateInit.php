@@ -2,7 +2,7 @@
 
 namespace init;
 
-class Translate
+class TranslateInit
 {
     /***************************************************************************
      * Copyright (c) 2015 Baidu.com, Inc. All Rights Reserved
@@ -22,16 +22,16 @@ class Translate
     }
 
     /**
-     * @file baidu_transapi.php
+     * @file   baidu_transapi.php
      * @author mouyantao(mouyantao@baidu.com)
-     * @date 2015/06/23 14:32:18
+     * @date   2015/06/23 14:32:18
      * @brief
      **/
 
 
     /**
      * @param $query 请求翻译query
-     * @param $from 翻译源语言 auto
+     * @param $from  翻译源语言 auto
      * @param $to    翻译目标语言 en
      * @return mixed
      */
@@ -66,8 +66,6 @@ class Translate
         $ret = json_decode($ret, true);
         return $ret['translateResult'][0][0]['tgt'];
     }
-
-
 
 
     //加密

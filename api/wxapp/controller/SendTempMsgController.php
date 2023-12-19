@@ -5,6 +5,7 @@ namespace api\wxapp\controller;
 use think\facade\Cache;
 use think\facade\Db;
 use think\facade\Log;
+use WeChat\Media;
 
 // +----------------------------------------------------------------------
 // | WeChatDeveloper
@@ -35,6 +36,7 @@ class SendTempMsgController extends AuthController
 
         $plugin_config        = cmf_get_option('weipay');
         $this->wx_system_type = 'wx_mp';//默认 读配置可手动修改
+
 
 
         if ($this->wx_system_type == 'wx_mini') {//wx_mini:小程序
@@ -137,7 +139,8 @@ class SendTempMsgController extends AuthController
                 Log::write('userinfo:update');
                 Log::write($update);
                 //更新unionid
-                Db::name('member')->where('unionid', '=', $result['unionid'])->update($update);
+                $MemberModel = new \initmodel\MemberModel();//用户管理
+                $MemberModel->where('unionid', '=', $result['unionid'])->update($update);
 
                 //插入公众号用户表
                 Db::name('members')->where(['openid' => $result['openid']])->delete();
@@ -347,6 +350,19 @@ class SendTempMsgController extends AuthController
         dump($result);
     }
 
+
+    /**
+     * 获取微信资源信息,图片,视频,音频
+     * @throws \WeChat\Exceptions\InvalidResponseException
+     * @throws \WeChat\Exceptions\LocalCacheException
+     *  https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/batchGetMaterial
+     */
+    public function batchGetMaterial()
+    {
+        $Media = new Media($this->wx_config);
+        dump($Media->batchGetMaterial('video'));
+        exit();
+    }
 
     /**
      * 处理发送模板消息

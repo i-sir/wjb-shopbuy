@@ -3,7 +3,7 @@
 namespace app\admin\controller;
 
 
-use api\wxapp\model\MemberModel;
+use think\facade\Db;
 
 /**
  * @adminMenuRoot(
@@ -21,9 +21,6 @@ class LeaveController extends BaseController
     public function initialize()
     {
         parent::initialize();
-
-        $this->model       = new \app\admin\model\Leave();
-        $this->MemberModel = new MemberModel();
     }
 
     /**
@@ -41,6 +38,8 @@ class LeaveController extends BaseController
      */
     public function index()
     {
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+
         $params = $this->request->param();
         $where  = [];
         if ($params['name']) {
@@ -49,14 +48,20 @@ class LeaveController extends BaseController
         }
 
 
-        $where = array_merge($this->where, $where);
-        $list  = $this->model->where($where)->order('id desc')->paginate([
-            'list_rows' => 20,
-            'query'     => $this->request->param()
-        ])->each(function ($item, $key) {
-            if ($item['user_id']) $item['user_info'] = $this->MemberModel->where('id', '=', $item['user_id'])->find();
-            return $item;
-        });
+        $list = Db::name('leave')
+            ->where($where)
+            ->order('id desc')
+            ->paginate([
+                'list_rows' => 20,
+                'query'     => $this->request->param()
+            ])->each(function ($item, $key) use ($MemberModel) {
+                if ($item['user_id']) {
+                    $user_info = $MemberModel->where('id', '=', $item['user_id'])->find();
+                    if ($user_info['avatar']) $user_info['avatar'] = cmf_get_asset_url($user_info['avatar']);
+                    $item['user_info'] = $user_info;
+                }
+                return $item;
+            });
 
 
         $this->assign("list", $list);
@@ -64,8 +69,6 @@ class LeaveController extends BaseController
 
         return $this->fetch();
     }
-
-
 
 
 }

@@ -2,7 +2,6 @@
 
 namespace api\wxapp\controller;
 
-use api\wxapp\model\MemberModel;
 use think\facade\Db;
 
 //留言管理

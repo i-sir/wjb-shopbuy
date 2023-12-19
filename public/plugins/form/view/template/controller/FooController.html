@@ -18,11 +18,20 @@ class %controller_name%Controller extends BaseController{
 
 		//所有参数 赋值
 		$params  =  $this->request->param();
+		$this->assign("excel",$params);//导出使用
 		foreach ($params as $k => $v) {
 			$this->assign($k,$v);
 		}
+		//处理 get参数
+		$get              = $this->request->get();
+		$this->params_url = '';
+		foreach ($get as $k => $v) {
+			$this->params_url .= '&' . $k . '=' . $v;
+		}
+		$this->params_url = substr_replace($this->params_url, '?', 0, 1);
 
-	}
+
+}
 
 
 	/**
@@ -42,31 +51,22 @@ class %controller_name%Controller extends BaseController{
 	{
 		$%InitName% = new \init\%InitName%();//%table_result_name%    (ps:InitController)
 		$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 		$params  =  $this->request->param();
-		$this->assign("excel",$params);//导出使用
 
 
 		$where = [];
-		if($params['name']){
-			$where[]=['%keyword%','like',"%{$params['name']}%"];
-			$this->assign("name",$params['name']);
-		}
-		if($params['test']){
-			$where[]=['test','=', $params['test']];
-			$this->assign("test",$params['test']);
-		}
-		//if($params['status']) $where[]=['status','=', $params['status']];
-		//$where[]=['type','=', 1];
-
+		if($params["name"]) $where[]=["%keyword%","like","%{$params['name']}%"];
+		if($params["test"]) $where[]=["test","=", $params["test"]];
+		//if($params["status"]) $where[]=["status","=", $params["status"]];
+		//$where[]=["type","=", 1];
 
 		//导出数据
-		if ($params['is_export']) $this->export_excel($where, $params);
+		if ($params["is_export"]) $this->export_excel($where, $params);
 
-		$result = $%InitName%->%get_list%($where, 'id desc', $params,true);
+		$result = $%InitName%->%get_list%($where, "id desc", $params,true);
 
 		$this->assign("list", $result);
-		$this->assign('page', $result->render());//单独提取分页出来
+		$this->assign("page", $result->render());//单独提取分页出来
 
 		return $this->fetch();
 	}
@@ -76,11 +76,10 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%  (ps:InitController)
  			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params     = $this->request->param();
 
 			$where   = [];
-			$where[] = ['id', '=', $params['id']];
+			$where[] = ["id", "=", $params["id"]];
 			$result = $%InitName%->get_find($where, [], true);
 
 			if (empty($result)) $this->error("暂无数据");
@@ -101,13 +100,12 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
 			$result = $%InitName%->admin_edit_post($params);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", 'index');
+			$this->success("保存成功", "index");
 		}
 
 
@@ -117,13 +115,12 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
 			$result = $%InitName%->edit_post_two($params);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", 'index');
+			$this->success("保存成功", "index");
 		}
 
 
@@ -139,13 +136,12 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
 			$result = $%InitName%->admin_edit_post($params);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", 'index');
+			$this->success("保存成功", "index");
 		}
 
 
@@ -155,13 +151,11 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%    (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
 			$where   = [];
-			$where[] = ['id', '=', $params['id']];
+			$where[] = ["id", "=", $params["id"]];
 			$result = $%InitName%->get_find($where);
-
 			if (empty($result)) $this->error("暂无数据");
 
 			$toArray = $result->toArray();
@@ -178,16 +172,15 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
-			if ($params['id']) $id =   $params['id'] ;
-			if (empty($params['id']))  $id     = $this->request->param('ids/a');
+			if ($params["id"]) $id =   $params["id"];
+			if (empty($params["id"]))  $id     = $this->request->param("ids/a");
 
 			$result = $%InitName%->delete_post($id);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("删除成功", 'index');
+			$this->success("删除成功", "index");
 		}
 
 
@@ -196,16 +189,15 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
 			$params = $this->request->param();
 
-			$id = $this->request->param('id/a');
-			if (empty($id)) $id = $this->request->param('ids/a');
+			$id = $this->request->param("id/a");
+			if (empty($id)) $id = $this->request->param("ids/a");
 
 			$result = $%InitName%->batch_post($id, $params);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", 'index');
+			$this->success("保存成功", "index");
 		}
 
 
@@ -214,13 +206,12 @@ class %controller_name%Controller extends BaseController{
 		{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
-
-			$params = $this->request->param('list_order/a');
+			$params = $this->request->param("list_order/a");
 
 			$result = $%InitName%->list_order_post($params);
-			if (empty($result)) $this->error('失败请重试');
+			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", 'index');
+			$this->success("保存成功", "index");
 		}
 
 
@@ -234,36 +225,36 @@ class %controller_name%Controller extends BaseController{
 			$%InitName% = new \init\%InitName%();//%table_result_name%   (ps:InitController)
 			$%InitModel% = new \initmodel\%InitModel%(); //%table_result_name%   (ps:InitModel)
 
-			$result       = $%InitName%->get_list($where, 'id desc', $params);
+			$result       = $%InitName%->get_list($where, "id desc", $params);
 
 			$result = $result->toArray();
 			foreach ($result as $k => &$item) {
-				$item['update_time'] = date('Y-m-d H:i:s', $item['update_time']);
+				$item["update_time"] = date("Y-m-d H:i:s", $item["update_time"]);
 
 				//订单号过长问题
-				if ($item['order_num']) $item['order_num'] = $item['order_num'] . "\t";
+				if ($item["order_num"]) $item["order_num"] = $item["order_num"] . "\t";
 
 				//图片链接 可用默认浏览器打开   后面为展示链接名字 --单独,多图特殊处理一下
-				if ($item['image']) $item['image'] = '=HYPERLINK("' . cmf_get_asset_url($item['image']) . '","图片.png")';
+				if ($item["image"]) $item["image"] = '=HYPERLINK("' . cmf_get_asset_url($item['image']) . '","图片.png")';
 			}
 
 			$headArrValue = [
-			['rowName' => 'ID', 'rowVal' => 'id', 'width' => 10],
-			['rowName' => '名字', 'rowVal' => 'name', 'width' => 10],
-			['rowName' => '年龄', 'rowVal' => 'age', 'width' => 10],
-			['rowName' => '测试', 'rowVal' => 'test', 'width' => 10],
-			['rowName' => '创建时间', 'rowVal' => 'create_time', 'width' => 10],
+			["rowName" => "ID", "rowVal" => "id", "width" => 10],
+			["rowName" => "名字", "rowVal" => "name", "width" => 10],
+			["rowName" => "年龄", "rowVal" => "age", "width" => 10],
+			["rowName" => "测试", "rowVal" => "test", "width" => 10],
+			["rowName" => "创建时间", "rowVal" => "create_time", "width" => 10],
 			];
 
 
 			//副标题 纵单元格
 			//        $subtitle = [
-			//            ['rowName' => '列1', 'acrossCells' => 2],
-			//            ['rowName' => '列2', 'acrossCells' => 2],
+			//            ["rowName" => "列1", "acrossCells" => 2],
+			//            ["rowName" => "列2", "acrossCells" => 2],
 			//        ];
 
 			$Excel = new ExcelController();
-			$Excel->excelExports($result, $headArrValue, ['fileName' => '导出']);
+			$Excel->excelExports($result, $headArrValue, ["fileName" => "导出"]);
 		}
 
 

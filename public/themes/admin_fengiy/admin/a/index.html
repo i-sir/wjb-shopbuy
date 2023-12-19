@@ -382,10 +382,19 @@
                                href="javascript:parent.openIframeLayer('{:url('find',['id'=>$vo.id,'status'=>3])}','拒绝-{$vo.name}',{ area: ['65%', '85%'],move:'.layui-layer-title'});"
                             >拒绝</a>
 
+
+
                             <a class="btn btn-xs btn-info js-ajax-delete" data-msg="确认同意？"
                                href="{:url('batch_post',['id'=>$vo.id,'status'=>2])}">同意</a>
                             <a class="btn btn-xs btn-warning js-ajax-delete" data-msg="确认拒绝？"
                                href="{:url('batch_post',['id'=>$vo.id,'status'=>3])}">拒绝</a>
+
+
+                            <a class="btn btn-xs btn-info js-ajax-delete" data-msg="确认同意？"
+                               href="{:url('batch_post',['id'=>$vo.id,'status'=>2])}">同意</a>
+                            <a class="btn btn-xs btn-warning"
+                               href="javascript:parent.openIframeLayer('{:url('find',['id'=>$vo.id,'status'=>3])}','拒绝-{$vo.name}',{ area: ['65%', '85%'],move:'.layui-layer-title'});"
+                            >拒绝</a>
                         </if>
 
 

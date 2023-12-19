@@ -58,7 +58,10 @@ class AuthController extends RestBaseController
             $this->token = $token;
             $userToken   = Db::name("user_token")->where('token', $token)->find();
             if ($userToken) {
-                $user_info = Db::name("member")->where('id', $userToken['user_id'])->find();
+                $MemberInit = new \init\MemberInit();//用户管理
+                $map        = [];
+                $map[]      = ['id', '=', $userToken['user_id']];
+                $user_info  = $MemberInit->get_find($map);
                 if (!empty($user_info) && $userToken['expire_time'] > time()) {
                     $this->user_info = $user_info;
                     $this->user_id   = $user_info['id'];
@@ -105,21 +108,11 @@ class AuthController extends RestBaseController
      */
     public function getUserInfoByOpenid($openid, $where = null)
     {
-
-        if (!empty($openid)) $map['openid'] = $openid;
-        if (!empty($where)) $map = $where;
-
-
-        $item = Db::name('member')->where($map)->find();
-        if ($item) {
-            //注:同步MemberModel
-            if ($item['avatar']) $item['avatar'] = cmf_get_asset_url($item['avatar']);
-
-
-            return $item;
-        } else {
-            return [];
-        }
+        $MemberInit = new \init\MemberInit();//用户管理
+        $map        = [];
+        $map[]      = ['openid', '=', $openid];
+        $result     = $MemberInit->get_find($map);
+        return $result;
     }
 
     /**
@@ -133,19 +126,11 @@ class AuthController extends RestBaseController
      */
     public function getUserInfoById($user_id, $where = null)
     {
-        if (!empty($user_id)) $map['id'] = $user_id;
-        if (!empty($where)) $map = $where;
-
-        $item = Db::name('member')->where($map)->find();
-        if ($item) {
-            //注:同步MemberModel
-            if ($item['avatar']) $item['avatar'] = cmf_get_asset_url($item['avatar']);
-
-
-            return $item;
-        } else {
-            return [];
-        }
+        $MemberInit = new \init\MemberInit();//用户管理
+        $map        = [];
+        $map[]      = ['id', '=', $user_id];
+        $result     = $MemberInit->get_find($map);
+        return $result;
     }
 
 
@@ -410,7 +395,8 @@ class AuthController extends RestBaseController
      */
     public function get_member_wx_nickname()
     {
-        $max_id = Db::name('member')->max('id');
+        $MemberModel = new \initmodel\MemberModel();//用户管理
+        $max_id      = $MemberModel->max('id');
         return '微信用户_' . ($max_id + 1);
     }
 

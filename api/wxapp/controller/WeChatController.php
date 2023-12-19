@@ -8,7 +8,6 @@
 // +----------------------------------------------------------------------
 namespace api\wxapp\controller;
 
-use app\admin\model\CommonModel;
 use think\facade\Db;
 use think\facade\Log;
 

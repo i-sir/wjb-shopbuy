@@ -5,7 +5,7 @@ namespace init;
 use plugins\weipay\lib\PayController;
 use think\facade\Log;
 
-class PayRefund
+class PayRefundInit
 {
 
     /**
