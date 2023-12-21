@@ -79,7 +79,7 @@ class SendTempMsgController extends AuthController
      * @return void
      * @throws \WeChat\Exceptions\InvalidResponseException
      * @throws \think\db\exception\DbException
-     * https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/find_official
+     * https://kf152.aulod.com/api/wxapp/send_temp_msg/find_official
      *
      * 相关文档:https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Passive_user_reply_message.html
      */
@@ -187,7 +187,7 @@ class SendTempMsgController extends AuthController
     /**
      * 创建公众号 临时二维码
      * 可带参数
-     * https://lscs001.jscxkf.net/api/wxapp/send_temp_msg_test/qrcode_create
+     * https://kf152.aulod.com/api/wxapp/send_temp_msg_test/qrcode_create
      * 用户扫码后,进入公众号会携带参数以及ticket
      *
      *
@@ -231,7 +231,7 @@ class SendTempMsgController extends AuthController
      * @param string  $url         消息模板跳转url，可不填
      * @param string  $color       主题字体颜色
      * @return  string
-     *                             https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/sendTempMsg
+     *                             https://kf152.aulod.com/api/wxapp/send_temp_msg/sendTempMsg
      */
     public function sendTempMsg($openid = '', $template_id = '', $arr = [], $pagepath = 'pages/Building/sale', $type = 1, $urls = '', $color = '#173177')
     {
@@ -285,7 +285,7 @@ class SendTempMsgController extends AuthController
      * @param int    $type
      * @param string $urls
      * @param string $color
-     * https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/sendTempMsg_test
+     * https://kf152.aulod.com/api/wxapp/send_temp_msg/sendTempMsg_test
      */
     public function sendTempMsg_test($openid = '', $template_id = '', $arr = [], $pagepath = 'pages/Building/sale', $type = 1, $urls = '', $color = '#173177')
     {
@@ -320,7 +320,7 @@ class SendTempMsgController extends AuthController
 
     /**
      * 增加菜单   用浏览器直接访问下 然后就可以直接更新了
-     * https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/addWeixinMenu
+     * https://kf152.aulod.com/api/wxapp/send_temp_msg/addWeixinMenu
      */
     public function addWeixinMenu()
     {
@@ -355,7 +355,7 @@ class SendTempMsgController extends AuthController
      * 获取微信资源信息,图片,视频,音频
      * @throws \WeChat\Exceptions\InvalidResponseException
      * @throws \WeChat\Exceptions\LocalCacheException
-     *  https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/batchGetMaterial
+     *  https://kf152.aulod.com/api/wxapp/send_temp_msg/batchGetMaterial
      */
     public function batchGetMaterial()
     {
@@ -398,7 +398,7 @@ class SendTempMsgController extends AuthController
      * 该接口调用频率限制为 1万次 每分钟，每天限制调用 50w 次；
      * 与获取Access token获取的调用凭证完全隔离，互不影响。该接口仅支持 POST JSON 形式的调用；
      *
-     * https://lscs001.jscxkf.net/api/wxapp/send_temp_msg/getStableAccessToken
+     * https://kf152.aulod.com/api/wxapp/send_temp_msg/getStableAccessToken
      */
     public function getStableAccessToken()
     {
