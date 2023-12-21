@@ -4,16 +4,16 @@
 <body>
 <div class="steps-section">
 	<div class="warp">
-<!--		<div class="step">-->
-<!--			<div class="left">-->
-<!--				<img src="__TMPL__/public/assets/images/order/status_1_active.png" alt="" width="30" height="30">-->
-<!--				<div class="title active">已下单</div>-->
-<!--				<if condition="!empty($create_time)"><div class="date">{$create_time|date="Y-m-d H:i:s"}</div></if>-->
-<!--			</div>-->
-<!--			<div class="right">-->
-<!--				<div class="line"></div>-->
-<!--			</div>-->
-<!--		</div>-->
+		<div class="step">
+			<div class="left">
+				<img src="__TMPL__/public/assets/images/order/status_1_active.png" alt="" width="30" height="30">
+				<div class="title active">已下单</div>
+				<if condition="!empty($create_time)"><div class="date">{$create_time|date="Y-m-d H:i:s"}</div></if>
+			</div>
+			<div class="right">
+				<div class="line"></div>
+			</div>
+		</div>
 		<div class="step">
 			<div class="left">
 				<if condition="$status != 1 and $status != 10">
@@ -29,21 +29,21 @@
 				<div class="line"></div>
 			</div>
 		</div>
-<!--		<div class="step">-->
-<!--			<div class="left">-->
-<!--				<if condition="$status != 1 and $status != 2 and $status != 10 and $status != 12 and $status != 14 and $status != 16">-->
-<!--					<img src="__TMPL__/public/assets/images/order/status_3_active.png" alt="" width="30" height="30">-->
-<!--					<div class="title active">已发货</div>-->
-<!--					<if condition="!empty($send_time)"><div class="date">{$send_time|date="Y-m-d H:i:s"}</div></if>-->
-<!--					<else/>-->
-<!--					<img src="__TMPL__/public/assets/images/order/status_3.png" alt="" width="30" height="30">-->
-<!--					<div class="title">已发货</div>-->
-<!--				</if>-->
-<!--			</div>-->
-<!--			<div class="right">-->
-<!--				<div class="line"></div>-->
-<!--			</div>-->
-<!--		</div>-->
+		<div class="step">
+			<div class="left">
+				<if condition="$status != 1 and $status != 2 and $status != 8 and $status != 10">
+					<img src="__TMPL__/public/assets/images/order/status_3_active.png" alt="" width="30" height="30">
+					<div class="title active">已发货</div>
+					<if condition="!empty($send_time)"><div class="date">{$send_time|date="Y-m-d H:i:s"}</div></if>
+					<else/>
+					<img src="__TMPL__/public/assets/images/order/status_3.png" alt="" width="30" height="30">
+					<div class="title">已发货</div>
+				</if>
+			</div>
+			<div class="right">
+				<div class="line"></div>
+			</div>
+		</div>
 <!--		<div class="step">-->
 <!--			<div class="left">-->
 <!--				<if condition="$status == 6">-->
@@ -59,7 +59,7 @@
 <!--				<div class="line"></div>-->
 <!--			</div>-->
 <!--		</div>-->
-		<div class="step last">
+		<div class="step">
 			<div class="left">
 				<if condition="$status == 3">
 					<img src="__TMPL__/public/assets/images/order/status_6_active.png" alt="" width="30" height="30">
@@ -74,17 +74,20 @@
 				<div class="line"></div>
 			</div>
 		</div>
-<!--		<div class="step last">-->
-<!--			<div class="left">-->
-<!--				<if condition="$status == 10 or $status == 16 or $status == 20">-->
-<!--					<img src="__TMPL__/public/assets/images/order/status_7_active.png" alt="" width="30" height="30">-->
-<!--					<div class="title active">取消/关闭</div>-->
-<!--					<else/>-->
-<!--					<img src="__TMPL__/public/assets/images/order/status_7.png" alt="" width="30" height="30">-->
-<!--					<div class="title">取消/关闭</div>-->
-<!--				</if>-->
-<!--			</div>-->
-<!--		</div>-->
+		<div class="step last">
+			<div class="left">
+				<if condition="$status == 10">
+					<img src="__TMPL__/public/assets/images/order/status_7_active.png" alt="" width="30" height="30">
+					<div class="title active">取消/关闭</div>
+					<else/>
+					<img src="__TMPL__/public/assets/images/order/status_7.png" alt="" width="37" height="37">
+					<div class="title">取消/关闭</div>
+				</if>
+			</div>
+            <div class="right">
+                <div class="line"></div>
+            </div>
+		</div>
 	</div>
 </div>
 <div class="order-details">
@@ -94,11 +97,11 @@
 			<div class="layui-col-md4">
 				<div class="list-cell">
 					<span class="sub-title">订单号：</span>
-					<span>{$order_num}</span>
+					<span onclick="copyContent('{$order_num}')">{$order_num}</span>
 				</div>
 				<div class="list-cell">
 					<span class="sub-title">用户信息：</span>
-					<span onclick="copyContent('{$user_info.openid}')">{$user_info.nickname}<cite>(ID:{$user_id})</cite></span>
+					<span ondblclick="copyContent('{$user_info.openid}')">{$user_info.nickname}<cite>(ID:{$user_id})</cite></span>
 				</div>
 <!--				<div class="list-cell">-->
 <!--					<span class="sub-title">支付方式：</span>-->
@@ -174,9 +177,9 @@
 					<td class="text-center">
 						<span class="tags">{$vo.sku_name}</span>
 					</td>
-					<td class="text-center">&yen; {$vo.price}</td>
+					<td class="text-center">&yen; {$vo.goods_price}</td>
 					<td class="text-center">{$vo.count}</td>
-					<td class="text-center">&yen; {$vo.price*$vo.count}</td>
+					<td class="text-center">&yen; {$vo.total_amount}</td>
 				</tr>
 			</foreach>
 			</tbody>

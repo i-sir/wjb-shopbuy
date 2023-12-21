@@ -103,7 +103,7 @@
                                                 </div>
                                                 <span class="tags">{$goods.sku_name}</span>
                                             </td>
-                                            <td width="15%" class="text-center">&yen; {$goods.price}</td>
+                                            <td width="15%" class="text-center">&yen; {$goods.goods_price}</td>
                                             <td width="15%" class="text-center">{$goods.count}</td>
                                         </tr>
                                     </foreach>
@@ -112,11 +112,11 @@
                         </td>
                         <td class="text-center">
                             <div class="price">&yen; {$vo.amount}</div>
-                            <span class="layui-badge layui-bg-green">积分支付</span>
+                            <span class="layui-badge layui-bg-green">{$vo.pay_type_text}</span>
                         </td>
                         <td class="text-center">
                             <div class="status">
-                                <span class="layui-badge {$item.color}">{$vo.status_name}</span>
+                                <span class="layui-badge {$item.color}">{$vo.status_text}</span>
                                 <if condition="10 < $vo.status">
                                     <!--                                    <a style="margin-left: 5px" data-toggle="tooltip" title="退款原因"-->
                                     <!--                                       href="javascript:openIframeLayer('{:url('order/reason',['id'=>$vo.id])}','查看退款原因',{area: ['800px', '460px']});">-->

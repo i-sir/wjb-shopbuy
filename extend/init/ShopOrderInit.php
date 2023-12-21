@@ -10,7 +10,7 @@ namespace init;
  *     "model_name"      =>"ShopOrderModel",
  *     "remark"          =>"订单管理",
  *     "author"          =>"",
- *     "create_time"     =>"2023-09-29 09:57:21",
+ *     "create_time"     =>"2023-12-21 10:56:41",
  *     "version"         =>"1.0",
  *     "use"             => new \init\ShopOrderInit();
  * )
@@ -21,9 +21,9 @@ use think\facade\Db;
 
 class ShopOrderInit extends Base
 {
+    public $status   = [1 => '待付款', 2 => '待发货', 4 => '待收货', 8 => '已完成', 10 => '已取消'];//状态
+    public $pay_type = [1 => '微信支付', 2 => '余额支付'];//支付方式
 
-    public $status    = [1 => '待支付', 2 => '待核销', 3 => '已完成'];
-    public $recommend = [0 => '未推荐', 1 => '已推荐'];
     public $findField = '*';
     public $listField = '*';
 
@@ -38,26 +38,34 @@ class ShopOrderInit extends Base
      */
     public function get_list($where = [], $order = 'id desc', $params = [], $is_admin = false)
     {
-        $model                = new \initmodel\ShopOrderModel(); //订单管理
-        $MemberModel          = new \initmodel\MemberModel();
-        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
+        $ShopOrderModel       = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+        $MemberModel          = new \initmodel\MemberModel();//(ps:InitModel)
+        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel(); //订单详情   (ps:InitModel)
 
 
-        $result = $model
+        $result = $ShopOrderModel
             ->where($where)
             ->order($order)
             ->field($this->listField)
+            ->limit($params["limit"] ?? 10000)
             ->select()
             ->each(function ($item, $key) use ($params, $is_admin, $MemberModel, $ShopOrderDetailModel) {
 
                 //处理数据
-                $item['recommend']   = $this->recommend[$item['is_recommend']];
-                $item['status_name'] = $this->status[$item['status']];
+                $item['status_text']   = $this->status[$item['status']];//状态
+                $item['pay_type_text'] = $this->pay_type[$item['pay_type']];//支付方式
 
 
-                if ($is_admin) $item["user_info"] = $MemberModel->get_user_info($item["user_id"]);
-                $item["goods_list"] = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+                $user_info         = $MemberModel->get_user_info($item['user_id']);
+                $item['user_info'] = $user_info;
 
+                $goods_info         = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+                $item['goods_list'] = $goods_info;
+
+                if ($params["is_export"]) {
+                    //导出数据处理
+                    $item["create_time"] = date("Y-m-d H:i:s", $item["create_time"]);
+                }
 
                 return $item;
             });
@@ -76,29 +84,32 @@ class ShopOrderInit extends Base
      * @param $is_admin 访问类型
      * @return mixed
      */
-    public function get_list_paginate($where = [], $order = 'id desc', $params = [], $is_admin = false)
+    public function get_list_paginate($where = [], $order = "id desc", $params = [], $is_admin = false)
     {
-        $model                = new \initmodel\ShopOrderModel(); //订单管理
-        $MemberModel          = new \initmodel\MemberModel();
-        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
+        $ShopOrderModel       = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+        $MemberModel          = new \initmodel\MemberModel();//(ps:InitModel)
+        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel(); //订单详情   (ps:InitModel)
 
 
-        $result = $model
+        $result = $ShopOrderModel
             ->where($where)
             ->order($order)
             ->field($this->listField)
-            ->paginate(['list_rows' => 10, 'query' => $params])
+            ->paginate(["list_rows" => $params["page_size"] ?? 15, "query" => $params])
             ->each(function ($item, $key) use ($params, $is_admin, $MemberModel, $ShopOrderDetailModel) {
 
 
                 //处理数据
-                $item['recommend']   = $this->recommend[$item['is_recommend']];
-                $item['status_name'] = $this->status[$item['status']];
-                $item["goods_list"]  = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+                $item['status_text']   = $this->status[$item['status']];//状态
+                $item['pay_type_text'] = $this->pay_type[$item['pay_type']];//支付方式
 
 
-                $item["user_info"] = $MemberModel->get_user_info($item["user_id"]);
+                $user_info         = $MemberModel->get_user_info($item['user_id']);
+                $item['user_info'] = $user_info;
 
+
+                $goods_info         = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+                $item['goods_list'] = $goods_info;
 
                 return $item;
             });
@@ -120,21 +131,28 @@ class ShopOrderInit extends Base
      */
     public function get_find($where = [], $params = [], $is_admin = false)
     {
-        $model                = new \initmodel\ShopOrderModel(); //订单管理
-        $MemberModel          = new \initmodel\MemberModel();
-        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
+        $ShopOrderModel       = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+        $MemberModel          = new \initmodel\MemberModel();//(ps:InitModel)
+        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel(); //订单详情   (ps:InitModel)
 
 
-        $item = $model->where($where)->field($this->findField)->find();
+        $item = $ShopOrderModel->where($where)->field($this->findField)->find();
 
         if (empty($item)) return false;
 
 
         //公共处理数据
-        $item['status_name'] = $this->status[$item['status']];
 
-        $item["user_info"]  = $MemberModel->get_user_info($item["user_id"]);
-        $item["goods_list"] = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+        $user_info         = $MemberModel->get_user_info($item['user_id']);
+        $item['user_info'] = $user_info;
+
+
+        $goods_info         = $ShopOrderDetailModel->where('order_num', '=', $item['order_num'])->select();
+        $item['goods_list'] = $goods_info;
+
+        //处理数据
+        $item['status_text']   = $this->status[$item['status']];//状态
+        $item['pay_type_text'] = $this->pay_type[$item['pay_type']];//支付方式
 
 
         if (!$is_admin) {
@@ -194,21 +212,19 @@ class ShopOrderInit extends Base
      */
     public function edit_post($params)
     {
-        $model = new \initmodel\ShopOrderModel(); //订单管理
-        $item  = $this->get_find(['id' => $params['id']]);
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+        $item           = $this->get_find(["id" => $params["id"]]);
 
 
-        if (!empty($params['id'])) {
+        if (!empty($params["id"])) {
             //编辑
-            $params['update_time'] = time();
-            $params['updatetime']  = time();
-            $result                = $model->strict(false)->update($params);
-            if ($result) $result = $params['id'];
+            $params["update_time"] = time();
+            $result                = $ShopOrderModel->strict(false)->update($params);
+            if ($result) $result = $params["id"];
         } else {
             //添加
-            $params['create_time'] = time();
-            $params['createtime']  = time();
-            $result                = $model->strict(false)->insert($params, true);
+            $params["create_time"] = time();
+            $result                = $ShopOrderModel->strict(false)->insert($params, true);
         }
 
         return $result;
@@ -216,19 +232,64 @@ class ShopOrderInit extends Base
 
 
     /**
-     * 删除数据
+     * 提交(副本,无任何操作) 编辑&添加
+     * @param $params
+     * @return void
+     */
+    public function edit_post_two($params)
+    {
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+        $item           = $this->get_find(["id" => $params["id"]]);
+
+
+        if (!empty($params["id"])) {
+            //编辑
+            $params["update_time"] = time();
+            $result                = $ShopOrderModel->strict(false)->update($params);
+            if ($result) $result = $params["id"];
+        } else {
+            //添加
+            $params["create_time"] = time();
+            $result                = $ShopOrderModel->strict(false)->insert($params, true);
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * 删除数据 软删除
+     * @param $id     传id  int或array都可以
+     * @param $type   1软删除 2真实删除
+     * @param $params 扩充参数
+     * @return void
+     */
+    public function delete_post($id, $type = 1, $params = [])
+    {
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+
+
+        if ($type == 1) $result = $ShopOrderModel->destroy($id);//软删除 数据表字段必须有delete_time
+        if ($type == 2) $result = $ShopOrderModel->destroy($id, true);//真实删除
+
+        return $result;
+    }
+
+
+    /**
+     * 删除数据 版本1.0不用了
      * @param $where     where 条件
      * @param $type      1真实删除 2软删除
      * @param $params    扩充参数
      * @return void
      */
-    public function delete_post($where, $type = 1, $params = [])
+    public function delete_post_v1($where, $type = 1, $params = [])
     {
-        $model = new \initmodel\ShopOrderModel(); //订单管理
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
 
-        if ($type == 1) $result = $model->where($where)->delete();//真实删除
+        if ($type == 1) $result = $ShopOrderModel->where($where)->delete();//真实删除
 
-        if ($type == 2) $result = $model->where($where)->strict(false)->update(['delete_time' => time()]);//软删除
+        if ($type == 2) $result = $ShopOrderModel->where($where)->strict(false)->update(["delete_time" => time()]);//软删除
 
 
         return $result;
@@ -236,42 +297,21 @@ class ShopOrderInit extends Base
 
 
     /**
-     * 后台  推荐
+     * 后台批量操作
      * @param $id
-     * @param $is_recommend 修改值
-     * @param $params       扩充参数
+     * @param $params 修改值
      * @return void
      */
-    public function recommend_post($id, $is_recommend, $params = [])
+    public function batch_post($id, $params = [])
     {
-        $model = new \initmodel\ShopOrderModel(); //订单管理
-
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
 
         $where   = [];
-        $where[] = ['id', 'in', $id];//$id 为数组
-
-        $result = $model->where($where)->strict(false)->update(['is_recommend' => $is_recommend, 'update_time' => time()]);//设为推荐
-
-        return $result;
-    }
+        $where[] = ["id", "in", $id];//$id 为数组
 
 
-    /**
-     * 后台  状态
-     * @param $id
-     * @param $status 状态值
-     * @param $params 扩充参数
-     * @return void
-     */
-    public function status_post($id, $status, $params = [])
-    {
-        $model = new \initmodel\ShopOrderModel(); //订单管理
-
-
-        $where   = [];
-        $where[] = ['id', 'in', $id];//$id 为数组
-
-        $result = $model->where($where)->strict(false)->update(['status' => $status, 'update_time' => time()]);//修改状态
+        $params["update_time"] = time();
+        $result                = $ShopOrderModel->where($where)->strict(false)->update($params);//修改状态
 
         return $result;
     }
@@ -285,12 +325,12 @@ class ShopOrderInit extends Base
      */
     public function list_order_post($list_order, $params = [])
     {
-        $model = new \initmodel\ShopOrderModel(); //订单管理
+        $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理   (ps:InitModel)
 
         foreach ($list_order as $k => $v) {
             $where   = [];
-            $where[] = ['id', '=', $k];
-            $result  = $model->where($where)->strict(false)->update(['list_order' => $v, 'update_time' => time()]);//排序
+            $where[] = ["id", "=", $k];
+            $result  = $ShopOrderModel->where($where)->strict(false)->update(["list_order" => $v, "update_time" => time()]);//排序
         }
 
         return $result;

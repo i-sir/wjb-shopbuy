@@ -117,6 +117,29 @@ class ShopGoodsController extends AuthController
      *
      *
      *
+     *     @OA\Parameter(
+     *         name="is_recommend",
+     *         in="query",
+     *         description="true 首页推荐",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *     @OA\Parameter(
+     *         name="class_id",
+     *         in="query",
+     *         description="分类筛选",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
      *
      *    @OA\Parameter(
      *         name="openid",
@@ -150,7 +173,9 @@ class ShopGoodsController extends AuthController
         $where   = [];
         $where[] = ['id', '>', 0];
         if ($params["keyword"]) $where[] = ["goods_name", "like", "%{$params['keyword']}%"];
-        if ($params["status"]) $where[] = ["status", "=", $params["status"]];
+        if ($params["is_recommend"]) $where[] = ["is_recommend", "=", 1];
+        if ($params["class_id"]) $where[] = ["search_class_id", "=", $params["class_id"]];
+
 
 
         $result = $ShopGoodsInit->get_list_paginate($where, "id desc", $params);
@@ -205,7 +230,6 @@ class ShopGoodsController extends AuthController
 
         $this->success("详情数据", $result);
     }
-
 
 
     /**
