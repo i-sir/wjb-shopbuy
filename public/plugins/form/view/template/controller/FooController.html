@@ -105,7 +105,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->admin_edit_post($params);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", "index");
+			$this->success("保存成功", "index{$this->params_url}");
 		}
 
 
@@ -120,7 +120,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->edit_post_two($params);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", "index");
+			$this->success("保存成功", "index{$this->params_url}");
 		}
 
 
@@ -141,7 +141,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->admin_edit_post($params);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", "index");
+			$this->success("保存成功", "index{$this->params_url}");
 		}
 
 
@@ -180,7 +180,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->delete_post($id);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("删除成功", "index");
+			$this->success("删除成功", "index{$this->params_url}");
 		}
 
 
@@ -197,7 +197,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->batch_post($id, $params);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", "index");
+			$this->success("保存成功", "index{$this->params_url}");
 		}
 
 
@@ -211,7 +211,7 @@ class %controller_name%Controller extends BaseController{
 			$result = $%InitName%->list_order_post($params);
 			if (empty($result)) $this->error("失败请重试");
 
-			$this->success("保存成功", "index");
+			$this->success("保存成功", "index{$this->params_url}");
 		}
 
 
