@@ -327,6 +327,7 @@ class ShopOrderController extends AuthController
         //订单信息
         $order_num           = $this->get_order_num('shop_order');
         $params['user_id']   = $this->user_id;
+        $params['openid']    = $this->openid;
         $params['order_num'] = $order_num;
 
 
@@ -441,7 +442,7 @@ class ShopOrderController extends AuthController
 
 
     /**
-     * 完成订单通用
+     * 完成订单
      * @OA\Post(
      *     tags={"订单管理"},
      *     path="/wxapp/shop_order/accomplish_order",
@@ -450,7 +451,7 @@ class ShopOrderController extends AuthController
      *     @OA\Parameter(
      *         name="id",
      *         in="query",
-     *         description="id",
+     *         description="id 二选一",
      *         required=false,
      *         @OA\Schema(
      *             type="string",
@@ -461,7 +462,7 @@ class ShopOrderController extends AuthController
      *     @OA\Parameter(
      *         name="order_num",
      *         in="query",
-     *         description="order_num",
+     *         description="order_num 二选一",
      *         required=false,
      *         @OA\Schema(
      *             type="string",

@@ -12,14 +12,16 @@ class OrderPayModel extends Model
 
     /**
      * 支付信息
+     * @param $openid     身份标识openid
      * @param $order_num
      * @param $amount
      * @param $order_type 1商城
-     * @param $pay_type   是否使用新支付单号 0否 1是
+     * @param $pay_type   支付类型:1微信支付,2余额支付,3积分支付,4支付宝支付
+     * @param $new        是否使用新支付单号 0否 1是
      * @param $is_pay     是否已支付订单 0否 1是
      * @return void
      */
-    public function add($order_num = 0, $amount = 0.01, $order_type = 1, $pay_type = 1, $is_pay = 0)
+    public function add($openid = 0, $order_num = 0, $amount = 0.01, $order_type = 1, $pay_type = 1, $new = 1, $is_pay = 0)
     {
         $map   = [];
         $map[] = ['order_num', '=', $order_num];
@@ -27,12 +29,14 @@ class OrderPayModel extends Model
 
 
         $pay_num = (new self())->where($map)->order('id desc')->value('pay_num');
-        if ($pay_num && $pay_type == 0) return $pay_num;
+        if ($pay_num && $new == 0) return $pay_num;
 
 
         $log = [
+            'openid'      => $openid,
             'order_num'   => $order_num,
             'order_type'  => $order_type,
+            'pay_type'    => $pay_type,
             'amount'      => $amount,
             'pay_num'     => '310' . cmf_order_sn(4),
             'create_time' => time(),

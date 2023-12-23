@@ -88,7 +88,7 @@ class MemberModel extends Model
      * @param $content    备注内容
      * @param $order_id   订单id
      * @param $order_num  订单单号
-     * @param $order_type 订单类型 20抵扣订单金额   100后台操作
+     * @param $order_type 订单类型 1支付订单  20抵扣订单金额   100后台操作
      * @return void
      * @throws \think\db\exception\DbException
      */
