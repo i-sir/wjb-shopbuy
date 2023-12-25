@@ -27,16 +27,18 @@ class TaskController
 
     /**
      * 执行定时任务
-     * http://w.top/api/wxapp/task/index
+     * https://kf152.aulod.com/api/wxapp/task/index
      * @return void
      */
     public function index()
     {
         $task = new \init\TaskInit();
-        $task->operation_vip();//处理vip
+        $task->operation_cancel_order();//自动取消订单
+        $task->operation_block();//更新兑换卡状态
 
 
-        echo '执行成功' . date('Y-m-d H:i:s');
+        echo("定时任务,执行成功\n" . cmf_random_string(40,3) . "\n" . date('Y-m-d H:i:s') . "\n");
+        return json("定时任务已执行完毕!!!" . date('Y-m-d H:i:s'));
     }
 
 

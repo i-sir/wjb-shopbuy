@@ -1,0 +1,32 @@
+
+<div class="form-group">
+    <label class="col-sm-2 control-label">余额:</label>
+    <div class="layui-input-block col-md-6 col-sm-10">
+        <input type="number" name="balance" class="form-control post-params item-left"
+               value="{$balance|default=''}">
+    </div>
+</div>
+
+
+<div class="form-group">
+    <label class="col-sm-2 control-label">生成数量:
+    <p style="color: red;font-size: 11px;">最大5000个</p>
+    </label>
+    <div class="layui-input-block col-md-6 col-sm-10">
+        <input type="number" name="number" max="5000" class="form-control post-params item-left">
+    </div>
+</div>
+
+
+<div class="form-group">
+    <label class="col-sm-2 control-label">到期时间:</label>
+    <div class="layui-input-block col-md-6 col-sm-10">
+        <input type="text" name="end_time" class="form-control post-params item-left js-date"
+               value="{$end_time|default=''}">
+    </div>
+</div>
+
+
+
+
+

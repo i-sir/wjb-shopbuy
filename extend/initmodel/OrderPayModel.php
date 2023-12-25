@@ -6,7 +6,7 @@ use think\Model;
 
 class OrderPayModel extends Model
 {
-    protected $name  = 'shop_order_pay'; //支付管理
+    protected $name  = 'order_pay'; //支付管理
     public    $field = '*';
 
 

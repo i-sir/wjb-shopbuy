@@ -133,6 +133,14 @@
                                     <i class="layui-icon layui-icon-edit"></i>
                                 </a>
 
+                                <if condition="$vo.status==2">
+                                    <a class="layui-bg-gray-light layui-circle op-btn"
+                                       href="javascript:parent.openIframeLayer('{:url('send',['id'=>$vo.id])}','发货',{area: ['80%', '80%']});"
+                                       data-toggle="tooltip" title="发货">
+                                        <i class="layui-icon layui-icon-release"></i>
+                                    </a>
+                                </if>
+
                                 <a class="layui-bg-gray-light layui-circle op-btn"
                                    href="javascript:parent.openIframeLayer('{:url('details',['id'=>$vo['id']])}','订单详情',{area: ['80%', '80%']});"
                                    data-toggle="tooltip" title="订单详情">

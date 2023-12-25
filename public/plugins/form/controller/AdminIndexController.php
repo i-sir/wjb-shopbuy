@@ -1181,10 +1181,10 @@ EOF;
 
                 if ($v['type'] == 'user_id') {
                     //用户信息
-                    $use            = "each(function (\$item, \$key) use(\$params,\$is_admin,\$MemberModel)";
-                    $member_model   = "\$MemberModel = new \initmodel\MemberModel();//(ps:InitModel)";
-                    $user_info      = "\$user_info=\$MemberModel->get_user_info(\$item['user_id']);\n \$item['user_info']=\$user_info;";
-                    $user_info_list = "\$user_info=\$MemberModel->get_user_info(\$item['user_id']);\n \$item['user_info']=\$user_info;";
+                    $use            = "each(function (\$item, \$key) use(\$params,\$is_admin,\$MemberInit)";
+                    $member_model   = "\$MemberInit= new \init\MemberInit();//会员管理 (ps:InitController)";
+                    $user_info      = "\$user_info=\$MemberInit->get_find(['id'=>\$item['user_id']]);\n \$item['user_info']=\$user_info;";
+                    $user_info_list = "\$user_info=\$MemberInit->get_find(['id'=>\$item['user_id']]);\n \$item['user_info']=\$user_info;";
                 }
             }
         }

@@ -332,12 +332,13 @@ function cmf_log($content, $file = "log.txt")
 
 /**
  * 随机字符串生成
- * @param int $len 生成的字符串长度
+ * @param int $len  生成的字符串长度
+ * @param int $type 1字母(大小写)+数字   2字母(大小写)+数字+常见特殊字符   3字母(大小写)+数字+非常见特殊字符
  * @return string
  */
-function cmf_random_string($len = 6)
+function cmf_random_string($len = 6, $type = 1)
 {
-    $chars    = [
+    $chars1 = [
         "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k",
         "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v",
         "w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G",
@@ -345,24 +346,8 @@ function cmf_random_string($len = 6)
         "S", "T", "U", "V", "W", "X", "Y", "Z", "0", "1", "2",
         "3", "4", "5", "6", "7", "8", "9"
     ];
-    $charsLen = count($chars) - 1;
-    shuffle($chars);    // 将数组打乱
-    $output = "";
-    for ($i = 0; $i < $len; $i++) {
-        $output .= $chars[mt_rand(0, $charsLen)];
-    }
-    return $output;
-}
 
-
-/**
- * 随机字符串生成+特殊符号
- * @param int $len 生成的字符串长度
- * @return string
- */
-function cmf_random_symbol($len = 6)
-{
-    $chars    = [
+    $chars2 = [
         "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k",
         "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v",
         "$", "%", "^", "￥", "*", "(", ")", "_", "-", "+", "=",
@@ -372,6 +357,25 @@ function cmf_random_symbol($len = 6)
         "3", "4", "5", "6", "7", "8", "9", "~", "!", "@", "#",
         "/", "{", "}", "[", "]", "￥"
     ];
+
+    $chars3 = [
+        "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k",
+        "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v",
+        "$", "%", "^", "*", "(", ")", "_", "-", "+", "=", "∠",
+        "w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G",
+        "3", "4", "5", "6", "7", "8", "9", "~", "!", "@", "#",
+        "/", "{", "}", "[", "]", "￥", "≠", ";", ",", ":", "。",
+        "S", "T", "U", "V", "W", "X", "Y", "Z", "0", "1", "2",
+        "、", "“", "《", "》", "×", "÷", ">", "<", "√", "∫", "∥",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R",
+        "∞", "⊥", "∪", "∩", "∑", "∏", "∣", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ",
+        "Ⅴ", "‰", "&", "⌒", "π", "°", "′"
+    ];
+
+    if ($type == 1) $chars = $chars1;
+    if ($type == 2) $chars = $chars2;
+    if ($type == 3) $chars = $chars3;
+
     $charsLen = count($chars) - 1;
     shuffle($chars);    // 将数组打乱
     $output = "";

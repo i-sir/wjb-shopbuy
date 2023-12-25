@@ -73,8 +73,25 @@ class NotifyController extends AuthController
              * 处理订单状态
              */
             if ($order_pay['order_type'] == 1) {
-                $order  = $order_pay['order_num'];
-                $result = false;//更新订单状态
+                $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+                $order          = $ShopOrderModel->where($map)->find();
+                $result         = $ShopOrderModel->where($map)->update($update);//更新订单状态
+            }
+
+
+            /**
+             * 处理充值
+             */
+            if ($order_pay['order_type'] == 2) {
+                $MemberRechargeOrderModel = new \initmodel\MemberRechargeOrderModel(); //充值记录  (ps:InitModel)
+                $MemberModel              = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
+
+                $order  = $MemberRechargeOrderModel->where($map)->find();
+                $result = $MemberRechargeOrderModel->where($map)->update($update);//更新订单状态
+
+
+                //给用户充值
+                $MemberModel->inc_balance($order['user_id'], $order['before'], '充值', $order['id'], $order['order_num'], 20);
             }
 
 

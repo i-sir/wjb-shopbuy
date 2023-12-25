@@ -330,9 +330,9 @@ class ShopOrderController extends AuthController
         $params['openid']    = $this->openid;
         $params['order_num'] = $order_num;
 
-
-        $automatic_cancellation_order = cmf_config('automatic_cancellation_order');//地方特产订单自动取消时间
-        $params['auto_cancel_time']   = time() + ($automatic_cancellation_order * 60);//自动取消时间
+        //订单自动取消时间
+        $automatic_cancellation_order = cmf_config('automatic_cancellation_of_orders');
+        $params['auto_cancel_time']   = time() + ($automatic_cancellation_order * 60);
 
 
         $goods_name    = '';
@@ -442,7 +442,150 @@ class ShopOrderController extends AuthController
 
 
     /**
-     * 完成订单
+     * 取消订单
+     * @OA\Post(
+     *     tags={"订单管理"},
+     *     path="/wxapp/shop_order/cancel_order",
+     *
+     *
+     *     @OA\Parameter(
+     *         name="order_num",
+     *         in="query",
+     *         description="order_num",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *    @OA\Parameter(
+     *         name="id",
+     *         in="query",
+     *         description="id",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
+     *     @OA\Response(response="200", description="An example resource"),
+     *     @OA\Response(response="default", description="An example resource")
+     * )
+     *
+     *   test_environment: http://shopbuy.site/api/wxapp/shop_order/cancel_order
+     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_order/cancel_order
+     *
+     */
+    public function cancel_order()
+    {
+        $params = $this->request->param();
+
+        $ShopOrderModel       = new \initmodel\ShopOrderModel();//订单管理
+        $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
+        $StockInit            = new \init\StockInit();
+
+
+        $where = [];
+        if ($params['id']) $where[] = ['id', '=', $params['id']];
+        if ($params['order_num']) $where[] = ['order_num', '=', $params['order_num']];
+
+        $order = $ShopOrderModel->where($where)->find();
+        if (empty($order)) $this->error('暂无数据');
+
+
+        //处理订单
+        $update['status']      = 10;
+        $update['update_time'] = time();
+        $update['cancel_time'] = time();
+        $result                = $ShopOrderModel->where($where)->strict(false)->update($update);
+
+
+        //添加库存
+        $order_detail = $ShopOrderDetailModel->where('order_num', '=', $params['order_num'])->select();
+        foreach ($order_detail as $k => $v) {
+            $StockInit->inc_stock($v['sku_id'], $v['count'], $v['goods_id']);
+        }
+
+
+        if (empty($result)) $this->error('失败请重试');
+
+        $this->success("取消成功");
+    }
+
+    /**
+     * 确定收货
+     * @OA\Post(
+     *     tags={"订单管理"},
+     *     path="/wxapp/shop_order/take_order",
+     *
+     *
+     *     @OA\Parameter(
+     *         name="order_num",
+     *         in="query",
+     *         description="order_num",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *    @OA\Parameter(
+     *         name="id",
+     *         in="query",
+     *         description="id",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
+     *     @OA\Response(response="200", description="An example resource"),
+     *     @OA\Response(response="default", description="An example resource")
+     * )
+     *
+     *   test_environment: http://shopbuy.site/api/wxapp/shop_order/take_order
+     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_order/take_order
+     *
+     */
+    public function take_order()
+    {
+        $this->checkAuth();
+
+        $params         = $this->request->param();
+        $ShopOrderModel = new \initmodel\ShopOrderModel();//订单管理
+
+
+        $where = [];
+        if ($params['id']) $where[] = ['id', '=', $params['id']];
+        if ($params['order_num']) $where[] = ['order_num', '=', $params['order_num']];
+
+        //用户确定收货
+        $order = $ShopOrderModel->where($where)->find();
+        if (empty($order)) $this->error('暂无数据');
+        if ($order['status'] != 4) $this->error('非法操作');
+
+        //处理订单
+        $update['status']             = 8;
+        $update['accomplish_time']    = time();
+        $update['take_delivery_time'] = time();
+        $update['update_time']        = time();
+        $result                       = $ShopOrderModel->where($where)->strict(false)->update($update);
+
+
+        if (empty($result)) $this->error('失败请重试');
+
+        $this->success("收货成功");
+    }
+
+
+    /**
+     * 完成订单 (不用)
      * @OA\Post(
      *     tags={"订单管理"},
      *     path="/wxapp/shop_order/accomplish_order",
@@ -497,7 +640,7 @@ class ShopOrderController extends AuthController
         $this->checkAuth();
 
         $params         = $this->request->param();
-        $ShopOrderModel = new \api\wxapp\model\ShopOrderModel();//订单管理
+        $ShopOrderModel = new \initmodel\ShopOrderModel();//订单管理
 
 
         $where = [];
@@ -518,206 +661,9 @@ class ShopOrderController extends AuthController
         $result = $ShopOrderModel->where($where)->strict(false)->update($update);
         if (empty($result)) $this->error('失败请重试');
 
-        //处理佣金 积分等
-        $Commission = new \init\Commission();
-        $Commission->order_commission_inc($order['order_num']);
-
 
         $this->success('已完成');
     }
 
-
-    /**
-     * 获取订单金额
-     * @OA\Post(
-     *     tags={"订单管理"},
-     *     path="/wxapp/shop_order/get_order_amount",
-     *
-     *
-     *    @OA\Parameter(
-     *         name="openid",
-     *         in="header",
-     *         description="openid",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *    @OA\Parameter(
-     *         name="cart_ids",
-     *         in="query",
-     *         description="购物车下单 (数组[1,2,3])",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *
-     *
-     *    @OA\Parameter(
-     *         name="sku_id",
-     *         in="query",
-     *         description="单独下单",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *    @OA\Parameter(
-     *         name="count",
-     *         in="query",
-     *         description="数量  单独下单",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *
-     *     @OA\Response(response="200", description="An example resource"),
-     *     @OA\Response(response="default", description="An example resource")
-     * )
-     *
-     *   test_environment: http://shopbuy.site/api/wxapp/shop_order/get_order_amount
-     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_order/get_order_amount
-     *
-     */
-    public function get_order_amount()
-    {
-        $this->checkAuth();
-
-
-        $params        = $this->request->param();
-        $ShopCartModel = new \api\wxapp\model\ShopCartModel();//购物车
-        $SkuModel      = new \app\admin\model\ShopGoodsSkuModel();//sku
-
-        //折扣  1会员 2合伙人
-        $discount = 0;
-        $hint     = '';
-
-        if ($this->user_info['is_vip'] == 0) $hint = '下单即可成为平台会员';
-        if ($this->user_info['is_vip'] == 1) {
-            $discount = cmf_config('member_discount') / 10;//购买商品折扣(%)
-            $hint     = '下单即可获得，与支付金额同等积分';
-        }
-        if ($this->user_info['is_vip'] == 2) {
-            $discount           = cmf_config('partner_discount') / 10;//成为合伙人折扣
-            $integral_multiples = cmf_config('integral_multiples');//成为合伙人得n倍的积分
-            $hint               = "下单即可获得，支付金额的 $integral_multiples 倍积分";
-        }
-
-        $params['discount'] = '(' . ($discount * 10) . '折优惠)';
-
-
-        $amount          = 0;//总金额
-        $discount_amount = 0;//折扣金额
-        $goods_amount    = 0;//商品总金额
-
-        //详情信息
-        if ($params['cart_ids'] && count($params['cart_ids'])) {
-            //购物车下单
-            $cart = $ShopCartModel->where('id', 'in', $params['cart_ids'])->select();
-
-            foreach ($cart as $key => $val) {
-                $sku_info     = $SkuModel->where('id', '=', $val['sku_id'])->find();
-                $amount       += round($sku_info['price'] * $val['count'], 2);//单价
-                $goods_amount += round(($sku_info['price'] * $val['count']), 2);
-            }
-
-            if ($discount) $discount_amount = round($goods_amount * $discount, 2);
-            if (empty($discount)) $discount_amount = round($goods_amount, 2);
-        } else {
-            //单独购买
-            $sku_info = $SkuModel->where('id', '=', $params['sku_id'])->find();
-
-            $amount += $sku_info['price'];//单价
-            if ($discount) $discount_amount += round(($sku_info['price'] * $params['count']) * $discount, 2);
-            if (empty($discount)) $discount_amount += round(($sku_info['price'] * $params['count']), 2);
-        }
-
-
-        $result = [
-            'total_amount'    => round($amount, 2),
-            'discount_amount' => round($amount - $discount_amount, 2),
-            'amount'          => round($discount_amount, 2),
-            'discount'        => $params['discount'],//文字版
-            'hint'            => $hint,
-        ];
-
-
-        $this->success('请求成功', $result);
-    }
-
-
-    /**
-     * 取消订单
-     * @OA\Post(
-     *     tags={"订单管理"},
-     *     path="/wxapp/shop_order/cancel_order",
-     *
-     *
-     *     @OA\Parameter(
-     *         name="order_num",
-     *         in="query",
-     *         description="order_num",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *    @OA\Parameter(
-     *         name="id",
-     *         in="query",
-     *         description="id",
-     *         required=false,
-     *         @OA\Schema(
-     *             type="string",
-     *         )
-     *     ),
-     *
-     *
-     *
-     *     @OA\Response(response="200", description="An example resource"),
-     *     @OA\Response(response="default", description="An example resource")
-     * )
-     *
-     *   test_environment: http://shopbuy.site/api/wxapp/shop_order/cancel_order
-     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_order/cancel_order
-     *
-     */
-    public function cancel_order()
-    {
-        $params = $this->request->param();
-
-        $ShopOrderModel = new \api\wxapp\model\ShopOrderModel();//订单管理
-
-
-        $where = [];
-        if ($params['id']) $where[] = ['id', '=', $params['id']];
-        if ($params['order_num']) $where[] = ['order_num', '=', $params['order_num']];
-
-        $order = $ShopOrderModel->get_find($where);
-        if (empty($order)) $this->error('暂无数据');
-
-
-        $update['status']      = 10;
-        $update['update_time'] = time();
-        $update['cancel_time'] = time();
-
-
-        $result = $ShopOrderModel->where($where)->strict(false)->update($update);
-        if (empty($result)) $this->error('失败请重试');
-
-        $this->success("取消成功");
-    }
 
 }
