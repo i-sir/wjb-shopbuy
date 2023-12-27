@@ -8,6 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'wxapp\\' => array($vendorDir . '/thinkcmf/cmf-extend/src/wxapp'),
     'tree\\' => array($vendorDir . '/thinkcmf/cmf-extend/src/tree'),
+    'think\\worker\\' => array($vendorDir . '/topthink/think-worker/src'),
     'think\\view\\driver\\' => array($vendorDir . '/thinkcmf/think-view/src'),
     'think\\trace\\' => array($vendorDir . '/topthink/think-trace/src'),
     'think\\captcha\\' => array($vendorDir . '/topthink/think-captcha/src'),
@@ -23,6 +24,7 @@ return array(
     'ZipStream\\' => array($vendorDir . '/maennchen/zipstream-php/src'),
     'Yansongda\\Supports\\' => array($vendorDir . '/yansongda/supports/src'),
     'Yansongda\\Pay\\' => array($vendorDir . '/yansongda/pay/src'),
+    'Workerman\\' => array($vendorDir . '/workerman/workerman'),
     'WePay\\' => array($vendorDir . '/zoujingli/wechat-developer/WePay'),
     'WePayV3\\' => array($vendorDir . '/zoujingli/wechat-developer/WePayV3'),
     'WeMini\\' => array($vendorDir . '/zoujingli/wechat-developer/WeMini'),
@@ -56,6 +58,7 @@ return array(
     'GuzzleHttp\\Command\\Guzzle\\' => array($vendorDir . '/guzzlehttp/guzzle-services/src'),
     'GuzzleHttp\\Command\\' => array($vendorDir . '/guzzlehttp/command/src'),
     'GuzzleHttp\\' => array($vendorDir . '/guzzlehttp/guzzle/src'),
+    'GatewayWorker\\' => array($vendorDir . '/workerman/gateway-worker/src'),
     'DI\\' => array($vendorDir . '/php-di/php-di/src'),
     'Complex\\' => array($vendorDir . '/markbaker/complex/classes/src'),
     'AliPay\\' => array($vendorDir . '/zoujingli/wechat-developer/AliPay'),
