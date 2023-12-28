@@ -26,6 +26,8 @@ class AdminIndexController extends PluginAdminBaseController
             $this->group = [
                 100    => "系统管理",
                 300    => "协议管理",
+                400    => "快递100",
+                500    => "腾讯身份识别",
                 999999 => "私有配置",
             ];
         }

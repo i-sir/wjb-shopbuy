@@ -224,7 +224,6 @@ class ShopOrderController extends BaseController
     }
 
 
-
     //发货
     public function send()
     {
@@ -259,9 +258,10 @@ class ShopOrderController extends BaseController
         $express_info = Db::name('express')->find($params['exp_id']);
 
         //更改订单信息
-        $params['exp_name']  = $express_info['name'];//快递名称
-        $params['status']    = 4;
-        $params['send_time'] = time();
+        $params['exp_name']            = $express_info['name'];//快递名称
+        $params['exp_kd_hundred_code'] = $express_info['kd_hundred_code'];//快递名称
+        $params['status']              = 4;
+        $params['send_time']           = time();
         $ShopOrderInit->edit_post($params);
 
 
@@ -276,8 +276,6 @@ class ShopOrderController extends BaseController
 
         $this->success('发货成功');
     }
-
-
 
 
     //删除
@@ -301,7 +299,6 @@ class ShopOrderController extends BaseController
 
         $this->success("删除成功", 'index' . $this->params_url);
     }
-
 
 
     //修改推荐
@@ -360,5 +357,29 @@ class ShopOrderController extends BaseController
 
         $this->success("保存成功", 'index' . $this->params_url);
     }
+
+
+    /**
+     * 查快递
+     * @return void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    public function kuaidi()
+    {
+        $params        = $this->request->param();
+        $ShopOrderInit = new \init\ShopOrderInit();//订单管理
+
+        $order = $ShopOrderInit->get_find(['id' => $params['id']]);
+        if (empty($order)) $this->error('订单信息错误');
+
+        $KdHundredInit = new \init\KdHundredInit();//快递100
+        $result        = $KdHundredInit->do_query($order['exp_kd_hundred_code'], $order['exp_num'], $order['phone']);
+        $this->assign('traces', $result);
+
+        return $this->fetch();
+    }
+
 
 }

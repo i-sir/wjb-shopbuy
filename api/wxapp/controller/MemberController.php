@@ -154,6 +154,16 @@ class MemberController extends AuthController
      *         )
      *     ),
      *
+     *     @OA\Parameter(
+     *         name="is_pass",
+     *         in="query",
+     *         description="1通过  2不通过,如果人脸识别成功修改字段为1",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
      *
      *      @OA\Parameter(
      *         name="used_pass",

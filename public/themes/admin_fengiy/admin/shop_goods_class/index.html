@@ -44,6 +44,7 @@
             <tr>
                 <th style="width: 60px">ID</th>
                 <th style="width: 60px">名称</th>
+                <th style="width: 60px">图标</th>
                 <th style="width: 60px">创建时间</th>
 
                 <th style="width: 80px">操作</th>
@@ -54,6 +55,14 @@
                 <tr>
                     <td>{$vo.id}</td>
                     <td>{$vo.name}</td>
+                    <td>
+                        <if condition="!empty($vo.image)">
+                            <a href="javascript:imagePreviewDialog('{:cmf_get_image_preview_url($vo.image)}');">
+                                <img src="{:cmf_get_image_preview_url($vo.image)}"
+                                     style="width:40px;height:40px; ">
+                            </a>
+                        </if>
+                    </td>
                     <td>{$vo.create_time|date='Y-m-d H:i:s'}</td>
 
                     <td>

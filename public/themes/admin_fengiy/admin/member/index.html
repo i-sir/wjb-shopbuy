@@ -37,7 +37,7 @@
                 <th style="width: 60px">ID</th>
                 <th style="width: 60px">用户信息</th>
                 <th style="width: 60px">手机号</th>
-                <!--                <th style="width: 60px">余额</th>-->
+                <th style="width: 60px">余额</th>
                 <!--                <th style="width: 60px">积分</th>-->
                 <th style="width: 60px">创建时间</th>
 
@@ -60,7 +60,7 @@
                         </div>
                     </td>
                     <td>{$vo.phone}</td>
-                    <!--                    <td>{$vo.balance}</td>-->
+                    <td>{$vo.balance}</td>
                     <!--                    <td>{$vo.jifen}</td>-->
                     <td>{$vo.create_time|date='Y-m-d H:i:s'}</td>
 
@@ -88,9 +88,9 @@
                         >记录</a>
 
 
-                        <a class="btn btn-xs btn-primary"
-                           href="javascript:parent.openIframeLayer('{:url('children',array('pid'=>$vo.id))}','关系',{ area: ['65%', '85%'],move:'.layui-layer-title'});"
-                        >关系</a>
+                        <!--                        <a class="btn btn-xs btn-primary"-->
+                        <!--                           href="javascript:parent.openIframeLayer('{:url('children',array('pid'=>$vo.id))}','关系',{ area: ['65%', '85%'],move:'.layui-layer-title'});"-->
+                        <!--                        >关系</a>-->
                     </td>
                 </tr>
             </foreach>
@@ -103,8 +103,6 @@
 <script src="__STATIC__/js/admin.js"></script>
 </body>
 </html>
-
-
 
 
 <script>

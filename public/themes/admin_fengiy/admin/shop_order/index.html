@@ -141,6 +141,14 @@
                                     </a>
                                 </if>
 
+                                <if condition="$vo.exp_num">
+                                    <a class="layui-bg-gray-light layui-circle op-btn"
+                                       href="javascript:parent.openIframeLayer('{:url('kuaidi',['id'=>$vo.id])}','快递详情',{area: ['80%', '80%']});"
+                                       data-toggle="tooltip" title="快递详情">
+                                        <i class="layui-icon layui-icon-component"></i>
+                                    </a>
+                                </if>
+
                                 <a class="layui-bg-gray-light layui-circle op-btn"
                                    href="javascript:parent.openIframeLayer('{:url('details',['id'=>$vo['id']])}','订单详情',{area: ['80%', '80%']});"
                                    data-toggle="tooltip" title="订单详情">
