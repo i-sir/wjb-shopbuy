@@ -3,32 +3,46 @@
 namespace api\wxapp\controller;
 
 use think\facade\Log;
+use think\worker\Events;
 use think\worker\Server;
 
-class Test extends Server
+use \GatewayWorker\Lib\Gateway;
+
+class Test
 {
-    protected $socket = 'http://0.0.0.0:24222';
 
-    public function onMessage($connection, $data)
+    /**
+     * 当客户端连接时触发
+     * 如果业务不需此回调可以删除onConnect
+     * @param int $client_id 连接id
+     */
+    public static function onConnect($client_id)
     {
-        //Log::write('写入测试[' . cmf_random_string(30, 3) . ']' . date('Y-m-d H:i:s'));
-
-        $send = [
-            'openid'     => cmf_random_string(),
-            'content' => $data,
-            'date'    => date('Y-m-d H:i:s'),
-            'time'    => time(),
-            'sing'    => cmf_random_string(60)
-        ];
-
-
-        Log::write($send);
-        Log::write($data);
-        $connection->send(json_encode($send));
+        // 向当前client_id发送数据
+        Gateway::sendToClient($client_id, "Hello $client_id");
+        // 向所有人发送
+        Gateway::sendToAll("$client_id login");
     }
 
+    /**
+     * 当客户端发来消息时触发
+     * @param int $client_id 连接id
+     * @param string $message 具体消息
+     */
+    public static function onMessage($client_id, $message)
+    {
+        // 向所有人发送
+        Gateway::sendToAll("$client_id said $message");
+    }
 
-
-
+    /**
+     * 当用户断开连接时触发
+     * @param int $client_id 连接id
+     */
+    public static function onClose($client_id)
+    {
+        // 向所有人发送
+        GateWay::sendToAll("$client_id logout");
+    }
 
 }

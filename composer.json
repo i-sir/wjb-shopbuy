@@ -45,7 +45,8 @@
         "qcloud/cos-sdk-v5": "^2.5",
         "monolog/monolog": "^2.8",
         "yansongda/pay": "~3.0.0",
-        "topthink/think-worker": "3.0.7"
+        "topthink/think-worker": "3.0.7",
+        "workerman/gateway-worker": "*"
     },
     "require-dev": {
         "symfony/var-dumper": "^4.2",

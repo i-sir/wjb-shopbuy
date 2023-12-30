@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "25109e3250a53f11c4e0f834f7ec2645",
+    "content-hash": "662f57d45bb3f46f2a1b867501e405b6",
     "packages": [
         {
             "name": "chamilo/pclzip",

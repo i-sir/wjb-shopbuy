@@ -22,7 +22,7 @@ use Workerman\Connection\TcpConnection;
  */
 class Gateway
 {
-    /**
+    /**  
      * gateway 实例
      *
      * @var object
@@ -34,7 +34,7 @@ class Gateway
      *
      * @var string|array
      */
-    public static $registerAddress = '127.0.0.1:1236';
+    public static $registerAddress = '127.0.0.1:24222';
 
     /**
      * 秘钥

@@ -5,7 +5,7 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '36eb9451ce3699749c0df70db1d98f6d1289571b',
+        'reference' => '6b08f6f69e877ff7eb9e1be3992d6ff7f5443ab4',
         'name' => 'thinkcmf/thinkcmf',
         'dev' => true,
     ),
@@ -484,7 +484,7 @@
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '36eb9451ce3699749c0df70db1d98f6d1289571b',
+            'reference' => '6b08f6f69e877ff7eb9e1be3992d6ff7f5443ab4',
             'dev_requirement' => false,
         ),
         'topthink/framework' => array(
