@@ -525,4 +525,125 @@ class PublicController extends AuthController
         curl_close($ch);
         return $output;
     }
+
+
+    /**
+     * base64 转线上图片
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws Exception
+     * @OA\Post(
+     *     tags={"小程序公共模块接口"},
+     *     path="/wxapp/public/base64_to_image",
+     *
+     *
+     *     @OA\Parameter(
+     *         name="img_encode",
+     *         in="query",
+     *         description="base64编码",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *     @OA\Response(response="200", description="An example resource"),
+     *     @OA\Response(response="default", description="An example resource")
+     * )
+     *
+     *  https://kf152.aulod.com/api/wxapp/public/base64_to_image
+     *
+     */
+    public function base64_to_image()
+    {
+        $img_encode = $this->request->param('img_encode');
+        //使用存储库
+        $storage      = cmf_get_option('storage');
+        $pluginClass  = cmf_get_plugin_class($storage['type']);
+        $this->plugin = new $pluginClass();
+        $this->config = $this->plugin->getConfig();//获取仓库信息
+        $dz           = $this->config['dir'];
+        $date         = date('Ymd');
+        $qrcode       = 'wxqrcode';
+        $image_name   = md5(md5(cmf_random_string())) . '.png';//图片名字
+        $image_name2  = md5(md5(cmf_random_string(8))) . '.png';//图片名字
+        $path         = "upload/{$dz}/{$qrcode}/{$date}/{$image_name}";
+        $rel_path     = "upload/{$dz}/{$qrcode}/{$date}/{$image_name2}";
+
+        $this->is_mkdirs("upload/{$dz}/{$qrcode}/{$date}/");
+
+
+        $img_base64 = substr($img_encode, strrpos($img_encode, ','));
+        $img_decode = base64_decode($img_base64);
+        file_put_contents($path, $img_decode);
+
+
+        $storage = cmf_get_option('storage');
+        $storage = new Storage($storage['type'], $storage['storages'][$storage['type']]);
+        $storage->upload($rel_path, $path);
+
+        $this->success('成功', cmf_get_asset_url($rel_path));
+    }
+
+
+    public function is_mkdirs($dir, $mode = 0777)
+    {
+        if (is_dir($dir) || @mkdir($dir, $mode)) return TRUE;
+
+        if (!$this->is_mkdirs(dirname($dir), $mode)) return FALSE;
+
+        return @mkdir($dir, $mode);
+    }
+
+
+
+    /**
+     * 获取 省市区
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws Exception
+     * @OA\Post(
+     *     tags={"小程序公共模块接口"},
+     *     path="/wxapp/public/find_area",
+     *     @OA\Response(response="200", description="An example resource"),
+     *     @OA\Response(response="default", description="An example resource")
+     * )
+     *
+     * https://kf152.aulod.com/api/wxapp/public/find_area
+     *
+     */
+    public function find_area()
+    {
+        if (cache('region_list')) {
+            $area = cache('region_list');
+        } else {
+            $area = Db::name('region')->where('parent_id', '=', 10000000)->select()->each(function ($item, $key) {
+                $item['value']    = $item['id'];
+                $item['label']    = $item['name'];
+                $item['children'] = Db::name("region")->where(['parent_id' => $item['id']])->select()->each(function ($item1, $key) {
+
+                    $item1['children'] = Db::name("region")->where(['parent_id' => $item1['id']])->select()->each(function ($item2, $key) {
+                        $item2['value'] = $item2['id'];
+                        $item2['label'] = $item2['name'];
+
+                        return $item2;
+                    });
+
+                    $item1['value'] = $item1['id'];
+                    $item1['label'] = $item1['name'];
+                    return $item1;
+                });
+
+                return $item;
+            });
+            cache("region_list", $area);
+        }
+
+        $this->success('list', $area);
+    }
+
+
 }

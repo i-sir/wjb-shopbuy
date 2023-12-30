@@ -146,7 +146,6 @@ class FaceController extends AuthController
             if ($data['error_code'] == 0) {
                 if ($data['result']['Similarity'] >= 40) {
                     $this->success('识别成功');
-
                 } else {
                     $this->error('识别失败');
                 }
