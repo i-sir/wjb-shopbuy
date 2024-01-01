@@ -3780,6 +3780,46 @@
             "install-path": "../workerman/gateway-worker"
         },
         {
+            "name": "workerman/gatewayclient",
+            "version": "v3.0.16",
+            "version_normalized": "3.0.16.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/walkor/GatewayClient.git",
+                "reference": "3d637f17a45d0ec73652baa3ce2cbc4a136def3c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/walkor/GatewayClient/zipball/3d637f17a45d0ec73652baa3ce2cbc4a136def3c",
+                "reference": "3d637f17a45d0ec73652baa3ce2cbc4a136def3c",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://mirrors.aliyun.com/composer/dists/%package%/%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "time": "2023-10-18T02:55:00+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "GatewayClient\\": "./"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "homepage": "http://www.workerman.net",
+            "support": {
+                "issues": "https://github.com/walkor/GatewayClient/issues",
+                "source": "https://github.com/walkor/GatewayClient/tree/v3.0.16"
+            },
+            "install-path": "../workerman/gatewayclient"
+        },
+        {
             "name": "workerman/workerman",
             "version": "v3.5.35",
             "version_normalized": "3.5.35.0",

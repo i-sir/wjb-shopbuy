@@ -34,7 +34,7 @@ class Gateway
      *
      * @var string|array
      */
-    public static $registerAddress = '127.0.0.1:24222';
+    public static $registerAddress = '127.0.0.1:1236';
 
     /**
      * 秘钥

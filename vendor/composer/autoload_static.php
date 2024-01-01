@@ -192,6 +192,7 @@ class ComposerStaticInit409e436a19c882513f3c7d0ffdfd059f
             'GuzzleHttp\\Command\\' => 19,
             'GuzzleHttp\\' => 11,
             'GatewayWorker\\' => 14,
+            'GatewayClient\\' => 14,
         ),
         'D' => 
         array (
@@ -427,6 +428,10 @@ class ComposerStaticInit409e436a19c882513f3c7d0ffdfd059f
         'GatewayWorker\\' => 
         array (
             0 => __DIR__ . '/..' . '/workerman/gateway-worker/src',
+        ),
+        'GatewayClient\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/workerman/gatewayclient',
         ),
         'DI\\' => 
         array (

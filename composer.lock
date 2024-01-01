@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "662f57d45bb3f46f2a1b867501e405b6",
+    "content-hash": "3b1c1eb14b32dca8cea9ee2dad8eef9b",
     "packages": [
         {
             "name": "chamilo/pclzip",
@@ -3403,6 +3403,43 @@
                 }
             ],
             "time": "2021-12-23T13:13:09+00:00"
+        },
+        {
+            "name": "workerman/gatewayclient",
+            "version": "v3.0.16",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/walkor/GatewayClient.git",
+                "reference": "3d637f17a45d0ec73652baa3ce2cbc4a136def3c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/walkor/GatewayClient/zipball/3d637f17a45d0ec73652baa3ce2cbc4a136def3c",
+                "reference": "3d637f17a45d0ec73652baa3ce2cbc4a136def3c",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://mirrors.aliyun.com/composer/dists/%package%/%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "GatewayClient\\": "./"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "homepage": "http://www.workerman.net",
+            "support": {
+                "issues": "https://github.com/walkor/GatewayClient/issues",
+                "source": "https://github.com/walkor/GatewayClient/tree/v3.0.16"
+            },
+            "time": "2023-10-18T02:55:00+00:00"
         },
         {
             "name": "workerman/workerman",

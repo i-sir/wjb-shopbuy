@@ -5,7 +5,7 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '6b08f6f69e877ff7eb9e1be3992d6ff7f5443ab4',
+        'reference' => '2caf74133921897d18e7d094966d6af18151e387',
         'name' => 'thinkcmf/thinkcmf',
         'dev' => true,
     ),
@@ -484,7 +484,7 @@
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '6b08f6f69e877ff7eb9e1be3992d6ff7f5443ab4',
+            'reference' => '2caf74133921897d18e7d094966d6af18151e387',
             'dev_requirement' => false,
         ),
         'topthink/framework' => array(
@@ -548,6 +548,15 @@
             'install_path' => __DIR__ . '/../workerman/gateway-worker',
             'aliases' => array(),
             'reference' => 'a615036c482d11f68b693998575e804752ef9068',
+            'dev_requirement' => false,
+        ),
+        'workerman/gatewayclient' => array(
+            'pretty_version' => 'v3.0.16',
+            'version' => '3.0.16.0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../workerman/gatewayclient',
+            'aliases' => array(),
+            'reference' => '3d637f17a45d0ec73652baa3ce2cbc4a136def3c',
             'dev_requirement' => false,
         ),
         'workerman/workerman' => array(
