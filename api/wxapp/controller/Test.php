@@ -12,7 +12,7 @@ class Test
 {
 
     /**
-     * 当客户端连接时触发
+     * 当客户端连接时触发 1
      * 如果业务不需此回调可以删除onConnect
      * @param int $client_id 连接id
      */
