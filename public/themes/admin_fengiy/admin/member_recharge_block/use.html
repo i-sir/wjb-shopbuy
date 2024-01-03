@@ -25,7 +25,10 @@
         </div>
 
         <input type="submit" class="btn btn-primary" value="搜索" style="margin-left: 10px"/>
-        <a class="btn btn-danger" href="{:url('use',['params'=>$params])}">清空</a>
+
+        <a type="button" class="btn btn-success ajax-export" href="javascript:;">导出</a>
+        <a class="btn btn-danger" href="{:url('use',array('params'=>$params))}">清空</a>
+        <input type="hidden" name="is_export" class="is_export" value="0">
 
     </form>
 

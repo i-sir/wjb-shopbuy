@@ -52,7 +52,7 @@ class ShopGoodsClassInit extends Base
                 //处理数据
                 $item['is_show_text'] = $this->is_show[$item['is_show']];//显示
 
-                if($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
+                if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
 
                 if ($params["is_export"]) {
                     //导出数据处理
@@ -88,7 +88,7 @@ class ShopGoodsClassInit extends Base
             ->field($this->listField)
             ->paginate(["list_rows" => $params["page_size"] ?? 15, "query" => $params])
             ->each(function ($item, $key) use ($params) {
-                if($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
+                if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
 
 
                 //处理数据
@@ -133,7 +133,7 @@ class ShopGoodsClassInit extends Base
         if (!$is_admin) {
             //api处理文件
 
-            if($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
+            if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
 
         } else {
             //admin处理文件

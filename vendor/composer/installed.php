@@ -5,7 +5,7 @@
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '2caf74133921897d18e7d094966d6af18151e387',
+        'reference' => '48f16c816d3b2bf64e3ff3238ce729162f90ecb8',
         'name' => 'thinkcmf/thinkcmf',
         'dev' => true,
     ),
@@ -484,7 +484,7 @@
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '2caf74133921897d18e7d094966d6af18151e387',
+            'reference' => '48f16c816d3b2bf64e3ff3238ce729162f90ecb8',
             'dev_requirement' => false,
         ),
         'topthink/framework' => array(
@@ -557,6 +557,15 @@
             'install_path' => __DIR__ . '/../workerman/gatewayclient',
             'aliases' => array(),
             'reference' => '3d637f17a45d0ec73652baa3ce2cbc4a136def3c',
+            'dev_requirement' => false,
+        ),
+        'workerman/mysql' => array(
+            'pretty_version' => 'v1.0.7',
+            'version' => '1.0.7.0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../workerman/mysql',
+            'aliases' => array(),
+            'reference' => '38f19c293f99f13459f401e95f5997d7f451f819',
             'dev_requirement' => false,
         ),
         'workerman/workerman' => array(

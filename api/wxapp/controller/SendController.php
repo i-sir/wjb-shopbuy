@@ -84,7 +84,7 @@ class SendController extends AuthController
      */
     public function bind_uid()
     {
-        $client_id = '7f0000010b5700000001';
+        $client_id = '7f0000010b5400000004';
         $uid       = 'w002';
         Gateway::bindUid($client_id, $uid);
         dump(cmf_random_string(100, 3));

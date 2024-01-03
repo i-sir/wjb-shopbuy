@@ -79,7 +79,7 @@ class MemberRechargeBlockController extends BaseController
         $where[] = ["status", "=", 2];
 
         //导出数据
-        if ($params["is_export"]) $this->export_excel($where, $params);
+        if ($params["is_export"]) $this->export_excel_use($where, $params);
 
         $result = $MemberRechargeBlockInit->get_list_paginate($where, "id desc", $params, true);
 
@@ -279,8 +279,10 @@ class MemberRechargeBlockController extends BaseController
         $result = $MemberRechargeBlockInit->get_list($where, "id desc", $params);
 
         $result = $result->toArray();
+
         foreach ($result as $k => &$item) {
             $item["update_time"] = date("Y-m-d H:i:s", $item["update_time"]);
+            $item["end_time"]    = date("Y-m-d", $item["end_time"]);
 
             //订单号过长问题
             if ($item["order_num"]) $item["order_num"] = $item["order_num"] . "\t";
@@ -291,10 +293,11 @@ class MemberRechargeBlockController extends BaseController
 
         $headArrValue = [
             ["rowName" => "ID", "rowVal" => "id", "width" => 10],
-            ["rowName" => "名字", "rowVal" => "name", "width" => 10],
-            ["rowName" => "年龄", "rowVal" => "age", "width" => 10],
-            ["rowName" => "测试", "rowVal" => "test", "width" => 10],
-            ["rowName" => "创建时间", "rowVal" => "create_time", "width" => 10],
+            ["rowName" => "余额", "rowVal" => "balance", "width" => 10],
+            ["rowName" => "编号", "rowVal" => "code", "width" => 25],
+            ["rowName" => "状态", "rowVal" => "status_text", "width" => 10],
+            ["rowName" => "到期时间", "rowVal" => "end_time", "width" => 30],
+            ["rowName" => "创建时间", "rowVal" => "create_time", "width" => 30],
         ];
 
 
@@ -305,7 +308,58 @@ class MemberRechargeBlockController extends BaseController
         //        ];
 
         $Excel = new ExcelController();
-        $Excel->excelExports($result, $headArrValue, ["fileName" => "导出"]);
+        $Excel->excelExports($result, $headArrValue, ["fileName" => "充值卡导出"]);
+    }
+
+
+    /**
+     * 导出数据 export_excel_use
+     * @param array $where 条件
+     */
+    public function export_excel_use($where = [], $params = [])
+    {
+        $MemberRechargeBlockInit  = new \init\MemberRechargeBlockInit();//充值卡管理   (ps:InitController)
+        $MemberRechargeBlockModel = new \initmodel\MemberRechargeBlockModel(); //充值卡管理   (ps:InitModel)
+
+        $result = $MemberRechargeBlockInit->get_list($where, "id desc", $params);
+
+        $result = $result->toArray();
+
+        foreach ($result as $k => &$item) {
+            $item["update_time"] = date("Y-m-d H:i:s", $item["update_time"]);
+            $item["end_time"]    = date("Y-m-d", $item["end_time"]);
+
+            //订单号过长问题
+            if ($item["order_num"]) $item["order_num"] = $item["order_num"] . "\t";
+
+            //图片链接 可用默认浏览器打开   后面为展示链接名字 --单独,多图特殊处理一下
+            if ($item["image"]) $item["image"] = '=HYPERLINK("' . cmf_get_asset_url($item['image']) . '","图片.png")';
+
+            //用户信息
+            $user_info        = $item['user_info'];
+            $item['userInfo'] = "(ID:{$user_info['id']}) {$user_info['nickname']}  {$user_info['phone']}";
+
+        }
+
+        $headArrValue = [
+            ["rowName" => "ID", "rowVal" => "id", "width" => 10],
+            ["rowName" => "用户信息", "rowVal" => "userInfo", "width" => 30],
+            ["rowName" => "余额", "rowVal" => "balance", "width" => 10],
+            ["rowName" => "编号", "rowVal" => "code", "width" => 25],
+            ["rowName" => "状态", "rowVal" => "status_text", "width" => 10],
+            ["rowName" => "到期时间", "rowVal" => "end_time", "width" => 30],
+            ["rowName" => "创建时间", "rowVal" => "create_time", "width" => 30],
+        ];
+
+
+        //副标题 纵单元格
+        //        $subtitle = [
+        //            ["rowName" => "列1", "acrossCells" => 2],
+        //            ["rowName" => "列2", "acrossCells" => 2],
+        //        ];
+
+        $Excel = new ExcelController();
+        $Excel->excelExports($result, $headArrValue, ["fileName" => "充值卡导出"]);
     }
 
 

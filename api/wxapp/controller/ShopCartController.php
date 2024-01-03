@@ -147,7 +147,7 @@ class ShopCartController extends AuthController
     {
         $this->checkAuth();
 
-        $ShopCartModel  = new \initmodel\ShopCartModel();
+        $ShopCartModel = new \initmodel\ShopCartModel();
 
         $params                = $this->request->param();
         $params['user_id']     = $this->user_id;
@@ -180,7 +180,7 @@ class ShopCartController extends AuthController
                 $result = $ShopCartModel->where($where)->strict(false)->update($params);
             } else {
                 $msg    = '删除成功';
-                $result = $ShopCartModel->where($where)->delete();
+                $result = $ShopCartModel->where($where)->update(['delete_time' => time(), 'update_time' => time()]);
             }
         }
 
@@ -191,7 +191,7 @@ class ShopCartController extends AuthController
                 unset($where);
                 $where[] = ['id', 'in', $params['id']];
             }
-            $result = $ShopCartModel->where($where)->delete();
+            $result = $ShopCartModel->where($where)->update(['delete_time' => time(), 'update_time' => time()]);
         }
 
         if (!$result) $this->error('失败请重试!');
@@ -237,7 +237,7 @@ class ShopCartController extends AuthController
     {
         $this->checkAuth();
 
-        $ShopCartModel  = new \initmodel\ShopCartModel();
+        $ShopCartModel = new \initmodel\ShopCartModel();
 
 
         $params  = $this->request->param();
@@ -246,7 +246,7 @@ class ShopCartController extends AuthController
         $where   = [];
         $where[] = ['c.user_id', '=', $user_id];
 
-//        if ($params['shop_id']) $where[] = ['c.shop_id', '=', $params['shop_id']];
+        //if ($params['shop_id']) $where[] = ['c.shop_id', '=', $params['shop_id']];
 
 
         $result = $ShopCartModel->alias('c')

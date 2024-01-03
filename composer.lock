@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3b1c1eb14b32dca8cea9ee2dad8eef9b",
+    "content-hash": "a1ef3cdddfa1e7c98e6a2f2f8287c38a",
     "packages": [
         {
             "name": "chamilo/pclzip",
@@ -3440,6 +3440,54 @@
                 "source": "https://github.com/walkor/GatewayClient/tree/v3.0.16"
             },
             "time": "2023-10-18T02:55:00+00:00"
+        },
+        {
+            "name": "workerman/mysql",
+            "version": "v1.0.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/walkor/mysql.git",
+                "reference": "38f19c293f99f13459f401e95f5997d7f451f819"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/walkor/mysql/zipball/38f19c293f99f13459f401e95f5997d7f451f819",
+                "reference": "38f19c293f99f13459f401e95f5997d7f451f819",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://mirrors.aliyun.com/composer/dists/%package%/%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "require": {
+                "ext-pdo": "*",
+                "ext-pdo_mysql": "*",
+                "php": ">=5.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Workerman\\MySQL\\": "./src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Long-living MySQL connection for daemon.",
+            "homepage": "http://www.workerman.net",
+            "keywords": [
+                "mysql",
+                "pdo",
+                "pdo_mysql"
+            ],
+            "support": {
+                "issues": "https://github.com/walkor/mysql/issues",
+                "source": "https://github.com/walkor/mysql/tree/v1.0.7"
+            },
+            "time": "2023-12-19T13:41:29+00:00"
         },
         {
             "name": "workerman/workerman",

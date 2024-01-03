@@ -10,10 +10,11 @@
             <li><a href="{:url('add',['params'=>$params])}">添加</a></li>
         </if>
 
-            <li><a href="{:url('use',['use'=>1])}">已使用</a></li>
+        <li><a href="{:url('use',['use'=>1])}">已使用</a></li>
     </ul>
 
-    <form class="well form-inline margin-top-20 layui-form ajax-form w-form-search" method="get" autocomplete="off">
+    <form class="well form-inline margin-top-20 layui-form ajax-form w-form-search" method="get" autocomplete="off"
+          action="{:url('index',array('params'=>$params))}">
         关键字：
         <div class="form-group layui-form">
             <div class="layui-form-item" style="margin-bottom: 0 !important;">
@@ -27,8 +28,10 @@
         </div>
 
         <input type="submit" class="btn btn-primary" value="搜索" style="margin-left: 10px"/>
-        <a class="btn btn-danger" href="{:url('index',['params'=>$params])}">清空</a>
 
+        <a type="button" class="btn btn-success ajax-export" href="javascript:;">导出</a>
+        <a class="btn btn-danger" href="{:url('index',array('params'=>$params))}">清空</a>
+        <input type="hidden" name="is_export" class="is_export" value="0">
 
     </form>
 
@@ -101,7 +104,7 @@
 <script>
     //导出
     $(".ajax-export").click(function () {
-        //alert("正在开发中...");
+        // alert("正在开发中...");
         $(".is_export").val(1);
         $(".ajax-form").submit();
         $(".is_export").val(0);

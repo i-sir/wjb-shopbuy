@@ -41,11 +41,15 @@ class Events
     public static $db = null;
 
     /**
-     * 进程启动后初始化数据库连接
+     * 进程启动后初始化数据库连接 两者都可以
      */
     public static function onWorkerStart($worker)
     {
-        self::$db = new \Workerman\MySQL\Connection('host', 'port', 'user', 'password', 'db_name');
+        //使用gateway_worker扩展
+        self::$db = new \GatewayWorker\Lib\DbConnection('47.94.223.188', '3306', 'kf152_aulod_com', 'GyteMM2na4jb65cD', 'kf152_aulod_com');
+
+        //使用workerman/mysql 扩展
+        //        self::$db = new \Workerman\MySQL\Connection('host', 'port', 'user', 'password', 'db_name');
     }
 
     /**
@@ -57,10 +61,9 @@ class Events
     public static function onConnect($client_id)
     {
         // 向当前client_id发送数据
-        $send_message = [
+        $restult = [
             'operation_type' => 'login',
             'me_client_id'   => $client_id,
-            'user_id'        => 0,
             'content_type'   => "text",
             'content'        => "$client_id login success",
             'signature'      => cmf_random_string(100),
@@ -68,11 +71,12 @@ class Events
             'time'           => time(),
             'create_time'    => time(),
         ];
-        //存入数据库,这里没有引入index.php 所以相关内容无法执行
-        //(new self)->add_chat('https://kf152.aulod.com/api/wxapp/send/add_chat', $send_message);
+
+        //存入数据库
+        self::$db->insert('cmf_chat')->cols($restult)->query();
 
         //转换为json格式
-        $send_message = json_encode($send_message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $send_message = json_encode($restult, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 
         //给自己发送注册成功
@@ -105,13 +109,13 @@ class Events
 
 
         // 向指定人发送
-        $send_message = [
+        $restult = [
             'operation_type' => 'send_message',
-            'send_client_id' => $message['send_client_id'],//用户client_id
-            'send_uid'       => $message['send_uid'],//或者用户uid
-            'to_client_id'   => $message['to_client_id'],
-            'to_uid'         => $message['to_uid'],
-            'openid'         => $message['openid'],
+            'send_client_id' => isset($message['send_client_id']) ? $message['send_client_id'] : '',//用户client_id
+            'send_uid'       => isset($message['send_uid']) ? $message['send_uid'] : '',//或者用户uid
+            'to_client_id'   => isset($message['to_client_id']) ? $message['to_client_id'] : '',
+            'to_uid'         => isset($message['to_uid']) ? $message['to_uid'] : '',
+            'openid'         => isset($message['openid']) ? $message['openid'] : '',
             'content_type'   => "text",
             'content'        => $message['content'],
             'signature'      => cmf_random_string(100),
@@ -119,26 +123,23 @@ class Events
             'time'           => time(),
             'create_time'    => time(),
         ];
-        //存入数据库,这里没有引入index.php 所以相关内容无法执行
-        (new self)->add_chat('https://kf152.aulod.com/api/wxapp/send/add_chat', $send_message);
+
+        //存入数据库
+        self::$db->insert('cmf_chat')->cols($restult)->query();
 
 
         //转换为json格式
-        $send_message = json_encode($send_message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $send_message = json_encode($restult, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 
         //给指定人发信息
-        //        if (!empty($message['to_client_id'])) Gateway::sendToClient($send_message['to_client_id'], $send_message);
-        //        if (!empty($message['to_uid']))  Gateway::sendToUid($send_message['to_uid'], $send_message);
-
-
-        Gateway::sendToUid('w001', $send_message);
-        Gateway::sendToUid('w002', $send_message);
+        if ($restult['to_client_id']) Gateway::sendToClient($restult['to_client_id'], $send_message);
+        if ($restult['to_uid']) Gateway::sendToUid($restult['to_uid'], $send_message);
 
 
         //在给自己信息同步一下
-        //        if (isset($message['send_client_id']) && !empty($message['send_client_id'])) Gateway::sendToClient($send_message['send_client_id'], $send_message);
-        //        if (isset($message['send_uid']) && !empty($message['send_uid'])) Gateway::sendToUid($send_message['send_uid'], $send_message);
+        if ($restult['send_client_id']) Gateway::sendToClient($restult['send_client_id'], $send_message);
+        if ($restult['send_uid']) Gateway::sendToUid($restult['send_uid'], $send_message);
 
 
         //向所有人发送

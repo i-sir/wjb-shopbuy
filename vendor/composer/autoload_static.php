@@ -133,6 +133,7 @@ class ComposerStaticInit409e436a19c882513f3c7d0ffdfd059f
         ),
         'W' => 
         array (
+            'Workerman\\MySQL\\' => 16,
             'Workerman\\' => 10,
             'WePay\\' => 6,
             'WePayV3\\' => 8,
@@ -287,6 +288,10 @@ class ComposerStaticInit409e436a19c882513f3c7d0ffdfd059f
         'Yansongda\\Pay\\' => 
         array (
             0 => __DIR__ . '/..' . '/yansongda/pay/src',
+        ),
+        'Workerman\\MySQL\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/workerman/mysql/src',
         ),
         'Workerman\\' => 
         array (
