@@ -3,9 +3,12 @@
 :: 获取当前脚本的路径
 @echo 开始执行 %~dp0
 
+set d=%date:~0,10%
+set t=%time:~0,8%
+
 cd /d %~dp0
 git add . 
-git commit -m "提交;%time:~0,8%"
+git commit -m "提交; %date:~0,4%-%date:~5,2%-%date:~8,2%; %time:~0,8%"
 git push origin master
 
 if %errorlevel% neq 0 (  
