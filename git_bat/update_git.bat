@@ -46,5 +46,5 @@ if %errorlevel% neq 0 (
 
 
 
-::五秒后关闭
-timeout /t 5 > nul
+::三秒后关闭
+timeout /t 3 > nul
