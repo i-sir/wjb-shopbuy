@@ -22,7 +22,7 @@ use think\facade\Db;
 class MemberRechargeBlockInit extends Base
 {
 
-    public $status    = [1 => '未使用', 2 => '已使用', 3 => '已作废', 4 => '已过期'];//状态
+    public $status    = [10 => '未使用', 15 => '已绑定', 20 => '已使用', 30 => '已作废', 40 => '已过期'];//状态
     public $findField = '*';
     public $listField = '*';
 
