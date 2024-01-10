@@ -52,19 +52,19 @@ class TaskInit
         $MemberRechargeBlockModel = new \initmodel\MemberRechargeBlockModel(); //充值卡管理   (ps:InitModel)
 
         $map   = [];
-        $map[] = ['status', '=', 1];
+        $map[] = ['status', '=', 10];
         $map[] = ['end_time', '<', time()];
         $MemberRechargeBlockModel->where($map)->update([
-            'status'      => 4,
+            'status'      => 40,
             'update_time' => time(),
         ]);
 
 
         $map2   = [];
         $map2[] = ['use_time', '>', 0];
-        $map2[] = ['status', '<>', 3];
+        $map2[] = ['status', '<>', 30];
         $MemberRechargeBlockModel->where($map2)->update([
-            'status'      => 2,
+            'status'      => 20,
             'update_time' => time(),
         ]);
 

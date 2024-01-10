@@ -311,14 +311,14 @@ class MemberRechargeController extends AuthController
 
 
         //检测卡是否已经兑换  检测卡是否禁用   检测卡是否过期
-        if ($block['status'] != 1 && $block['end_time'] > time()) $this->error('非法操作!');
+        if ($block['status'] != 10 || $block['end_time'] < time()) $this->error('非法操作!');
 
 
         //更改兑换卡状态-已绑定
         $result = $MemberRechargeBlockModel->where($map)->update([
             'status'      => 15,
             'user_id'     => $this->user_id,
-            'use_time'    => time(),
+            'bind_time'   => time(),
             'update_time' => time(),
         ]);
 
@@ -326,7 +326,7 @@ class MemberRechargeController extends AuthController
         if (empty($result)) $this->error("失败请重试");
 
 
-        $this->success('兑换成功');
+        $this->success('绑定成功');
     }
 
 
@@ -388,7 +388,7 @@ class MemberRechargeController extends AuthController
 
 
         //检测卡是否已经兑换  检测卡是否禁用   检测卡是否过期
-        if ($block['status'] != 15 && $block['end_time'] > time()) $this->error('非法操作!');
+        if ($block['status'] != 15 || $block['end_time'] < time()) $this->error('非法操作!');
 
 
         //给用户增加余额
