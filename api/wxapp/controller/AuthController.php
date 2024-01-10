@@ -21,6 +21,7 @@ header('Access-Control-Allow-Headers:*');
 
 error_reporting(0);
 
+
 class AuthController extends RestBaseController
 {
 
@@ -341,9 +342,10 @@ class AuthController extends RestBaseController
 
 
         //获取域名以及传递参数
-        $params    = $this->request->param();
-        $param     = json_encode(request()->param(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        $visit_url = '';
+        $params           = $this->request->param();
+        $params['openid'] = $this->openid;
+        $param            = json_encode(request()->param(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $visit_url        = '';
         foreach ($params as $k => $v) {
             $visit_url .= '&' . $k . '=' . $v;
         }

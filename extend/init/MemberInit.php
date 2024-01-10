@@ -94,14 +94,22 @@ class MemberInit extends Base
      */
     public function get_find($where = [], $params = [], $is_admin = false)
     {
-        $MemberModel = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
-        $item        = $MemberModel->where($where)->field($this->findField)->find();
+        $MemberModel              = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
+        $MemberRechargeBlockModel = new \initmodel\MemberRechargeBlockModel(); //充值卡管理   (ps:InitModel)
+
+        $item = $MemberModel->where($where)->field($this->findField)->find();
 
         if (empty($item)) return false;
 
 
         //公共处理数据
         if ($item['avatar']) $item['avatar'] = cmf_get_asset_url($item['avatar']);
+
+        //统计兑换码数量
+        $map                  = [];
+        $map[]                = ['user_id', '=', $item['id']];
+        $map[]                = ['status', '=', 15];
+        $item['block_number'] = $MemberRechargeBlockModel->where($map)->count();
 
 
         if (!$is_admin) {

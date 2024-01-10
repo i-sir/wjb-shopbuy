@@ -67,8 +67,6 @@ class FaceController extends AuthController
     public function get_face_auth()
     {
         //$auth_img  要识别的照片
-
-
         $this->checkAuth();
         $this->_init();//初始化配置
 

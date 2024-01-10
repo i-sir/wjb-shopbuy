@@ -75,8 +75,7 @@ class MemberRechargeBlockController extends BaseController
 
         $where = [];
         if ($params["name"]) $where[] = ["balance|code", "like", "%{$params['name']}%"];
-        if ($params["test"]) $where[] = ["test", "=", $params["test"]];
-        $where[] = ["status", "=", 2];
+        $where[] = ["status", "=", 20];
 
         //导出数据
         if ($params["is_export"]) $this->export_excel_use($where, $params);
@@ -112,9 +111,7 @@ class MemberRechargeBlockController extends BaseController
 
         $where = [];
         if ($params["name"]) $where[] = ["balance|code", "like", "%{$params['name']}%"];
-        if ($params["test"]) $where[] = ["test", "=", $params["test"]];
-        //if($params["status"]) $where[]=["status","=", $params["status"]];
-        //$where[]=["type","=", 1];
+
 
         //导出数据
         if ($params["is_export"]) $this->export_excel($where, $params);
