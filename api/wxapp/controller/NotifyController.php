@@ -48,7 +48,7 @@ class NotifyController extends AuthController
             $transaction_id = $result['transaction_id'];
 
 
-            $order_pay = Db::name('shop_order_pay')->where('pay_num', $order_num)->find();
+            $order_pay = Db::name('order_pay')->where('pay_num', $order_num)->find();
 
 
             /**
@@ -96,7 +96,7 @@ class NotifyController extends AuthController
 
 
             $data['time'] = time();
-            Db::name('shop_order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id, 'status' => 2, 'notify' => serialize($data)]);
+            Db::name('order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id, 'status' => 2, 'notify' => serialize($data)]);
 
 
             Log::write('wxPayNotify:order');
@@ -111,59 +111,6 @@ class NotifyController extends AuthController
         }
     }
 
-    /**
-     * /api/wxapp/notify/returnCallback
-     */
-    public function returnCallback()
-    {
-        $data = $this->request->param();
-        Log::write($data, 'returnCallback');
-    }
-
-    /**
-     * /api/wxapp/notify/aliPayNotify
-     * 支付宝回调
-     */
-    public function aliPayNotify()
-    {
-        $Pay = new PayController();
-
-        $pay_data = $Pay->ali_pay_notify();
-        if ($pay_data != 1) Log::write($pay_data['msg'], 'wx_pay_notify');
-
-        $data = $pay_data['date'];
-
-        if (in_array($data['trade_status'], ['TRADE_SUCCESS', 'TRADE_FINISHED'])) {
-
-            Log::write($data, '订单回调');
-
-            $order_num  = $data['out_trade_no'];
-            $pay_amount = $data['total_amount'];
-
-            $order_info = Db::name('shop_order')->where('order_num', $order_num)->find();
-
-            Log::write($order_info, 'order_info');
-            if (!empty($order_info)) {
-                if ($order_info['status'] == 1) {
-                    if ($order_info['amount'] != $pay_amount) {
-                        Log::write('金额错误', $order_num);
-                    } else {
-                        //支付完成更改订单状态
-                        Log::write('订单支付成功', $order_num);
-                    }
-                    ob_clean();
-                    return $Pay->ali_pay_success();
-                } else {
-                    Log::write('订单状态错误', $order_num);
-                }
-            } else {
-                Log::write('订单不存在', $order_num);
-            }
-        } else {
-            Log::write('trade_status:' . $data['trade_status']);
-        }
-    }
-
 
     /**
      * /api/wxapp/notify/wxPayNotify_test
@@ -175,7 +122,7 @@ class NotifyController extends AuthController
         $order_num = $params['order_num'];
 
 
-        $order_pay = Db::name('shop_order_pay')->where('pay_num', $order_num)->find();
+        $order_pay = Db::name('order_pay')->where('pay_num', $order_num)->find();
 
 
         /**
@@ -200,12 +147,30 @@ class NotifyController extends AuthController
          * 处理订单状态
          */
         if ($order_pay['order_type'] == 1) {
-            $order = $order_pay['order_num'];
+            $ShopOrderModel = new \initmodel\ShopOrderModel(); //订单管理  (ps:InitModel)
+            $order          = $ShopOrderModel->where($map)->find();
+            $result         = $ShopOrderModel->where($map)->update($update);//更新订单状态
+        }
+
+
+        /**
+         * 处理充值
+         */
+        if ($order_pay['order_type'] == 2) {
+            $MemberRechargeOrderModel = new \initmodel\MemberRechargeOrderModel(); //充值记录  (ps:InitModel)
+            $MemberModel              = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
+
+            $order  = $MemberRechargeOrderModel->where($map)->find();
+            $result = $MemberRechargeOrderModel->where($map)->update($update);//更新订单状态
+
+
+            //给用户充值
+            $MemberModel->inc_balance($order['user_id'], $order['before'], '充值', $order['id'], $order['order_num'], 20);
         }
 
 
         $data['time'] = time();
-        Db::name('shop_order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id ?? cmf_order_sn(15), 'status' => 2, 'notify' => serialize($data)]);
+        Db::name('order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id ?? cmf_order_sn(15), 'status' => 2, 'notify' => serialize($data)]);
 
 
         Log::write('wxPayNotify:order');
