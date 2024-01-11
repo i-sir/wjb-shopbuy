@@ -93,7 +93,7 @@ class AuthController extends RestBaseController
      */
     public function get_order_num($table_name)
     {
-        $order_num = cmf_order_sn(8);
+        $order_num = cmf_order_sn(4);
         $is        = Db::name("$table_name")->where('order_num', '=', $order_num)->count();
         if ($is) $this->get_order_num($table_name);
         return $order_num;
