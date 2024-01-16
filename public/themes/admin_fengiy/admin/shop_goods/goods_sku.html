@@ -125,7 +125,6 @@
                 data: {goods_id: goods_id, field_name: field_name},
                 success: function (res) {
 
-
                     console.log(res);
                     if (res.code == 1) {
 
@@ -260,8 +259,7 @@
                 '</td>';
             tableHTML += '<td class="number-aa">' +
                 '<input type="number" style="width: 100px" class="form-control" name="' + name + '[stock]" value="' + this_stock + '"/>' +
-                '<input type="hidden" value="' + this_sku_id + '"/> </td>' +
-                '<input type="hidden" name="' + name + '[sku_id]"  value="' + this_sku_id + '"/></p></p>';
+                '</td>';
             tableHTML += '<input type="hidden" name="' + name + '[sku_id]"  value="' + this_sku_id + '"/>';
             tableHTML += '</tr>';
         }

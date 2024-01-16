@@ -177,7 +177,6 @@ class ShopGoodsController extends AuthController
         if ($params["class_id"]) $where[] = ["search_class_id", "=", $params["class_id"]];
 
 
-
         $result = $ShopGoodsInit->get_list_paginate($where, "id desc", $params);
         if (empty($result)) $this->error("暂无信息!");
 

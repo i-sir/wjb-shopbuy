@@ -65,7 +65,7 @@ class ShopGoodsController extends BaseController
         $where   = [];
         $where[] = ['parent_id', '=', $parent_id];
         //查询信息
-        $params   = $ShopGoodsModel->where('id', '=', $params['id'])->find();
+        $params = $ShopGoodsModel->where('id', '=', $params['id'])->find();
         $result = $ShopGoodsClassModel
             ->where($where)
             ->select()
