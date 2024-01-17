@@ -55,16 +55,15 @@ class ShopGoodsInit extends Base
                 $item['status_text']       = $this->status[$item['status']];//上架
                 $item['is_recommend_text'] = $this->is_recommend[$item['is_recommend']];//推荐
 
-
+                //分类名称
                 $second_class_info = $ShopGoodsClassModel->where('id', '=', $item['second_class_id'])->find();
                 $class_info        = $ShopGoodsClassModel->where('id', '=', $item['class_id'])->find();
                 if ($second_class_info) $item['class_name'] = $second_class_info['name'];
                 if ($class_info) $item['class_name'] = $class_info['name'];
-                if ($second_class_info && $class_info) $item['class_name'] = $second_class_info['name'] . ' - ' . $class_info['name'];
+                if ($second_class_info && $class_info) $item['class_name'] = $class_info['name'] . ' - ' . $second_class_info['name'];
 
-
+                //图片
                 if ($item['images']) $item['images'] = $this->getImagesUrl($item['images']);
-
                 if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
 
 
@@ -108,11 +107,12 @@ class ShopGoodsInit extends Base
                 $item['status_text']       = $this->status[$item['status']];//上架
                 $item['is_recommend_text'] = $this->is_recommend[$item['is_recommend']];//推荐
 
+                //分类名称
                 $second_class_info = $ShopGoodsClassModel->where('id', '=', $item['second_class_id'])->find();
                 $class_info        = $ShopGoodsClassModel->where('id', '=', $item['class_id'])->find();
                 if ($second_class_info) $item['class_name'] = $second_class_info['name'];
                 if ($class_info) $item['class_name'] = $class_info['name'];
-                if ($second_class_info && $class_info) $item['class_name'] = $second_class_info['name'] . ' - ' . $class_info['name'];
+                if ($second_class_info && $class_info) $item['class_name'] = $class_info['name'] . ' - ' . $second_class_info['name'];
 
 
                 if ($item['images']) $item['images'] = $this->getImagesUrl($item['images']);
@@ -157,11 +157,12 @@ class ShopGoodsInit extends Base
         $item['status_text']       = $this->status[$item['status']];//上架
         $item['is_recommend_text'] = $this->is_recommend[$item['is_recommend']];//推荐
 
+        //分类名称
         $second_class_info = $ShopGoodsClassModel->where('id', '=', $item['second_class_id'])->find();
         $class_info        = $ShopGoodsClassModel->where('id', '=', $item['class_id'])->find();
         if ($second_class_info) $item['class_name'] = $second_class_info['name'];
         if ($class_info) $item['class_name'] = $class_info['name'];
-        if ($second_class_info && $class_info) $item['class_name'] = $second_class_info['name'] . ' - ' . $class_info['name'];
+        if ($second_class_info && $class_info) $item['class_name'] = $class_info['name'] . ' - ' . $second_class_info['name'];
 
 
         if (!$is_admin) {
