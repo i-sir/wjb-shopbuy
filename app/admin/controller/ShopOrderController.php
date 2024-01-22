@@ -22,8 +22,10 @@ namespace app\admin\controller;
  */
 
 
+use api\wxapp\controller\WeChatController;
 use think\facade\Cache;
 use think\facade\Db;
+use think\facade\Log;
 
 
 class ShopOrderController extends BaseController
@@ -259,20 +261,23 @@ class ShopOrderController extends BaseController
 
         //更改订单信息
         $params['exp_name']            = $express_info['name'];//快递名称
-        $params['exp_kd_hundred_code'] = $express_info['kd_hundred_code'];//快递名称
+        $params['exp_kd_hundred_code'] = $express_info['kd_hundred_code'];//快递code
+        $params['exp_code']            = $express_info['abbr'];
         $params['status']              = 4;
         $params['send_time']           = time();
         $ShopOrderInit->edit_post($params);
 
-
+ 
         //微信支付&发货
-        //        if ($info['pay_type']) {
-        //            //发货
-        //            $openid = $info['openid'];
-        //            $WeChat = new \plugins\weipay\lib\WeChatPlugin();
-        //            $res    = $WeChat->uploadShippingInfo($info['pay_order_num'], $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
-        //            if ($res['code'] != 1) Log::write('uploadShippingInfo-' . $res['msg'], $info['pay_order_num']);
-        //        }
+        if ($info['pay_type'] == 1) {
+            $phone   = $info['phone'];
+            $exp_num = $params['exp_num'];
+            //发货
+            $openid           = $info['openid'];
+            $WeChatController = new WeChatController();
+            $res              = $WeChatController->uploadShippingInfo($info['pay_order_num'], $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
+            if ($res['code'] != 1) Log::write('uploadShippingInfo-' . $res['msg'], $info['pay_order_num']);
+        }
 
         $this->success('发货成功');
     }

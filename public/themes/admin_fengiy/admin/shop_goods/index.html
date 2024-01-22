@@ -34,7 +34,9 @@
 
         <br>
         <div class="table-actions">
-
+            <button class="btn btn-success btn-sm js-ajax-submit" type="submit" data-action="{:url('list_order_post')}">
+                排序
+            </button>
 
         </div>
 
@@ -42,6 +44,7 @@
         <table class="table table-hover table-bordered">
             <thead>
             <tr>
+                <th style="width: 60px">排序</th>
                 <th style="width: 60px">ID</th>
                 <th style="width: 60px">分类</th>
                 <th style="width: 60px">商品名称</th>
@@ -56,6 +59,10 @@
             <tbody>
             <foreach name="list" item="vo">
                 <tr>
+                    <td>
+                        <input type="text" class="input input-order valid" name="list_order[{$vo.id}]"
+                               value="{$vo.list_order}">
+                    </td>
                     <td>{$vo.id}</td>
                     <td>{$vo.class_name}</td>
                     <td>{$vo.goods_name}</td>

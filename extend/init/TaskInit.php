@@ -2,6 +2,7 @@
 
 namespace init;
 
+use api\wxapp\controller\WeChatController;
 use think\facade\Db;
 use think\facade\Log;
 use think\facade\Cache;
@@ -70,5 +71,32 @@ class TaskInit
 
         echo("更新兑换卡状态,执行成功\n" . cmf_random_string(40, 3) . "\n" . date('Y-m-d H:i:s') . "\n");
     }
+
+
+
+    /**
+     * 通知发货
+     */
+    public function operation_send_order()
+    {
+        $OrderPayModel = new \initmodel\OrderPayModel();//支付表
+
+        $map   = [];
+        $map[] = ['is_send', '=', 2];
+        $map[] = ['status', '=', 2];
+        $map[] = ['pay_type', '=', 1];
+        $list  = $OrderPayModel->where($map)->select();
+
+        $WeChatController = new WeChatController();
+        foreach ($list as $k => $v) {
+            $WeChatController->uploadShippingInfo($v['pay_num'], $v['openid'], '请前往小程序查看', 3);
+
+            $OrderPayModel->where('id', '=', $v['id'])->update(['is_send' => 3, 'update_time' => time()]);
+        }
+
+
+        echo("通知发货,执行成功\n" . cmf_random_string(40, 3) . "\n" . date('Y-m-d H:i:s') . "\n");
+    }
+
 
 }

@@ -166,11 +166,22 @@ class NotifyController extends AuthController
 
             //给用户充值
             $MemberModel->inc_balance($order['user_id'], $order['before'], '充值', $order['id'], $order['order_num'], 20);
+            $pay_update['is_send'] = 2;//通知
         }
 
 
-        $data['time'] = time();
-        Db::name('order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id ?? cmf_order_sn(15), 'status' => 2, 'notify' => serialize($data)]);
+        $data['time']            = time();
+        $pay_update['time']      = time();
+        $pay_update['pay_time']  = time();
+        $pay_update['trade_num'] = $transaction_id ?? cmf_order_sn(15);
+        $pay_update['status']    = 2;
+        $pay_update['notify']    = serialize($data);
+
+
+        Db::name('order_pay')
+            ->where('pay_num', '=', $order_num)
+            ->strict(false)
+            ->update($pay_update);
 
 
         Log::write('wxPayNotify:order');
