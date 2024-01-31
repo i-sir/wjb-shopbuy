@@ -385,9 +385,8 @@ class ShopGoodsController extends BaseController
                     $attr_name       = $lv1[$attr_key];
                     $one_attr_list[] = ['attr_id' => '', 'attr_name' => $attr_name, 'attr_value_id' => '', 'attr_value_name' => $value];
                 }
-                $attr[] = ['attr_list' => $one_attr_list, 'price' => $price['price'], 'sku_id' => $price['sku_id'], 'stock' => $price['stock']];
+                $attr[] = ['attr_list' => $one_attr_list, 'price' => $price['price'], 'sku_id' => $price['sku_id'], 'stock' => $price['stock'], 'image' => $price['image']];
             }
-
             if (!empty($attr) && is_array($attr)) {
                 //有规格
                 //插入规格 规格值
@@ -403,9 +402,9 @@ class ShopGoodsController extends BaseController
                 foreach ($attr as $key => $value) {
                     $sku_id = $value['sku_id'];
                     if (empty($sku_id)) {
-                        $sku_id = $SkuModel->insertGetId(['goods_id' => $goods_id, 'shop_id' => $shop_id, 'price' => $value['price'], 'stock' => $value['stock'], 'create_time' => time(), 'shop_id' => $goods_info['shop_id'], 'goods_name' => $goods_info['goods_name']]);
+                        $sku_id = $SkuModel->insertGetId(['goods_id' => $goods_id, 'image' => $value['image'], 'price' => $value['price'], 'stock' => $value['stock'], 'create_time' => time(), 'goods_name' => $goods_info['goods_name']]);
                     } else {
-                        $SkuModel->where(['id' => $sku_id])->save(['goods_id' => $goods_id, 'price' => $value['price'], 'stock' => $value['stock'], 'status' => 1, 'shop_id' => $goods_info['shop_id'], 'goods_name' => $goods_info['goods_name']]);
+                        $SkuModel->where(['id' => $sku_id])->save(['goods_id' => $goods_id, 'image' => $value['image'], 'price' => $value['price'], 'stock' => $value['stock'], 'status' => 1, 'shop_id' => $goods_info['shop_id'], 'goods_name' => $goods_info['goods_name']]);
                     }
 
                     //sku attr先设置为0

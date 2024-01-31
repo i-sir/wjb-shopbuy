@@ -156,11 +156,20 @@
     </div>
 </div>
 
+
 <div class="form-group">
     <label class="col-sm-2 control-label">展示价格:</label>
     <div class="layui-input-block col-md-6 col-sm-10">
-        <input type="text" name="price" class="form-control post-params item-left"
+        <input type="number" name="price" class="form-control post-params item-left"
                value="{$price|default=''}">
+    </div>
+</div>
+
+<div class="form-group">
+    <label class="col-sm-2 control-label">展示:</label>
+    <div class="layui-input-block col-md-6 col-sm-10">
+        <input type="text" name="text" class="form-control post-params item-left"
+               value="{$text|default=''}">
     </div>
 </div>
 

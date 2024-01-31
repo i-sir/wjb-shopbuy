@@ -180,6 +180,7 @@
         for (i = 0; i < lv1Arr.length; i++) {
             tableHTML += '<th>' + $(lv1Arr[i]).val() + '</th>';
         }
+        tableHTML += '<th>图片</th>';
         tableHTML += '<th>价格</th>';
         tableHTML += '<th>库存</th>';
         tableHTML += '</tr>';
@@ -247,19 +248,38 @@
             var this_price = 0;
             var this_stock = 0;
             var this_sku_id = 0;
+            var this_image = '';
+            var this_image_url = '';
 
             if (sku_value[new_name] != undefined) {
                 this_price = sku_value[new_name][0];
                 this_stock = sku_value[new_name][1];
                 this_sku_id = sku_value[new_name][2];
+                // this_image = sku_value[new_name][3];
+                this_image = sku_value[new_name][3];
+                this_image_url = sku_value[new_name][4];
+            } else {
+                this_image_url = 'https://oss.ausite.cn/kf152/admin/20240130/e81c87d7c1b69ff5ab38c05782145867.png';
             }
 
-            tableHTML += '<td class="price-aa">' +
-                '<input type="number" style="width: 100px" class="form-control" name="' + name + '[price]" value="' + this_price + '"/>' +
-                '</td>';
+
+            var image_key = (1000000 + i);
+
+            tableHTML += '<td class="image-aa">'
+                + '<input type="hidden"  class="form-control"  name="' + name + '[image]"  value="' + this_image + '"  id="photo-' + image_key + '" />'
+                + '<img src="' + this_image_url + '" id="photo-' + image_key + '-preview" style="width: 60px; height: 60px">'
+                + '<a href="javascript:uploadOneImage(\'图片上传\',\'#photo-' + image_key + '\');">上传</a>'
+                + '</td>';
+
+
+            tableHTML += '<td class="price-aa">'
+                + '<input type="number" style="width: 100px" class="form-control" name="' + name + '[price]" value="' + this_price + '"/>'
+                + '</td>';
+
             tableHTML += '<td class="number-aa">' +
                 '<input type="number" style="width: 100px" class="form-control" name="' + name + '[stock]" value="' + this_stock + '"/>' +
                 '</td>';
+
             tableHTML += '<input type="hidden" name="' + name + '[sku_id]"  value="' + this_sku_id + '"/>';
             tableHTML += '</tr>';
         }

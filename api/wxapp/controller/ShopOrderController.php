@@ -369,7 +369,7 @@ class ShopOrderController extends AuthController
                 $order_detail[$key]['order_num']    = $order_num;
                 $order_detail[$key]['create_time']  = time();
                 $order_detail[$key]['goods_name']   = $goods_info['goods_name'];
-                $order_detail[$key]['image']        = cmf_get_asset_url($goods_info['image']);
+                $order_detail[$key]['image']        = cmf_get_asset_url($sku_info['image']);
 
 
                 $goods_name   .= $goods_info['goods_name'] . '/';
@@ -412,7 +412,7 @@ class ShopOrderController extends AuthController
             $order_detail['order_num']    = $order_num;
             $order_detail['create_time']  = time();
             $order_detail['goods_name']   = $goods_info['goods_name'];
-            $order_detail['image']        = cmf_get_asset_url($goods_info['image']);
+            $order_detail['image']        = cmf_get_asset_url($sku_info['image']);
 
 
             //插入订单详情

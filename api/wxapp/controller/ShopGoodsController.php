@@ -209,7 +209,7 @@ class ShopGoodsController extends AuthController
      * )
      *
      *   test_environment: http://shopbuy.site/api/wxapp/shop_goods/find_goods
-     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_goods/find_goods
+     *   official_environment: https://kf152.aulod.com/api/wxapp/shop_goods/find_goods?id=45
      *
      */
     public function find_goods()
@@ -250,7 +250,7 @@ class ShopGoodsController extends AuthController
         $map[] = ['status', '=', 1];
 
         $goods_sku = $SkuModel
-            ->field('id as sku_id,goods_id,price,stock')
+            ->field('id as sku_id,goods_id,price,stock,image')
             ->where($map)->select()->toArray();
 
         if (!empty($goods_sku)) {
@@ -293,6 +293,8 @@ class ShopGoodsController extends AuthController
                 }
                 $item['sku']      = implode(';', $sku_value_arr);
                 $item['sku_name'] = implode(';', $sku_arr);
+                if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
+                if (empty($item['image'])) $item['image'] = cmf_get_asset_url($data['image']);//默认
             }
             $data['sku_list']  = $goods_sku;
             $data['attr_list'] = $attr_list;
@@ -310,7 +312,7 @@ class ShopGoodsController extends AuthController
         $goods_id = $this->request->param('goods_id');
 
         $GoodsSkuModel = new \initmodel\sku\ShopGoodsSkuModel();
-        $sku_list      = $GoodsSkuModel->field('id,price,stock')->where(['goods_id' => $goods_id, 'status' => 1])->select()->toArray();
+        $sku_list      = $GoodsSkuModel->field('id,price,stock,image')->where(['goods_id' => $goods_id, 'status' => 1])->select()->toArray();
 
         $SkuAttrModel = new \initmodel\sku\SkuAttrModel();
 
@@ -337,7 +339,11 @@ class ShopGoodsController extends AuthController
                 if (!empty($new_field)) {
                     $new_field = implode('_', $new_field);
                 }
-                $sku_value[$new_field] = [$item['price'], $item['stock'], $item['id']];
+
+
+                $image_url = 'https://oss.ausite.cn/kf152/admin/20240130/e81c87d7c1b69ff5ab38c05782145867.png';//默认地址
+                if ($item['image']) $image_url = cmf_get_asset_url($item['image']);
+                $sku_value[$new_field] = [$item['price'], $item['stock'], $item['id'], $item['image'], $image_url];
             }
         }
         $this->success('获取成功', $sku_value);

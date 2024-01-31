@@ -82,7 +82,7 @@ class ShopGoodsClassSecondController extends BaseController
         //导出数据
         if ($params["is_export"]) $this->export_excel($where, $params);
 
-        $result = $ShopGoodsClassSecondInit->get_list_paginate($where, "id desc", $params, true);
+        $result = $ShopGoodsClassSecondInit->get_list_paginate($where, "list_order,id desc", $params, true);
 
         $this->assign("list", $result);
         $this->assign("page", $result->render());//单独提取分页出来

@@ -144,7 +144,6 @@ class ShopOrderInit extends Base
 
 
         //公共处理数据
-
         $user_info         = $MemberInit->get_find(['id' => $item['user_id']]);
         $item['user_info'] = $user_info;
 
@@ -156,6 +155,8 @@ class ShopOrderInit extends Base
         $item['status_text']   = $this->status[$item['status']];//状态
         $item['pay_type_text'] = $this->pay_type[$item['pay_type']];//支付方式
 
+        //自动取消转换秒数
+        $item['cancel_second'] = $item['auto_cancel_time'] - time();
 
         if (!$is_admin) {
             //api处理文件
