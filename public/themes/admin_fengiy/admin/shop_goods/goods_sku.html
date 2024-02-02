@@ -24,7 +24,7 @@
                 <div class="control-group lv1">
                     <label class="control-label">规格名称</label>
                     <div>
-                        <input type="text" name="lv1[]" placeholder="规格名称" class="input_lv1 valid input-style"
+                        <input type="text" name="lv1[]" oninput="removeSpaces(this)" placeholder="规格名称" class="input_lv1 valid input-style"
                                aria-invalid="false" value="{$vo.attr_name}" onchange="updateTable()">
                         <a class="btn btn-xs btn-success add_lv2">添加规格值</a>
                         <a class="btn btn-xs btn-warning remove_lv1">删除规格</a>
@@ -32,7 +32,7 @@
                     <div class="lv2s">
                         <foreach name="vo.attr_value_list" item="item">
                             <div style="margin-top: 5px;">
-                                <input type="text" name="lv2[]" placeholder="规格值名称" class="input_lv2 valid input-style"
+                                <input type="text" name="lv2[]" oninput="removeSpaces(this)" placeholder="规格值名称" class="input_lv2 valid input-style"
                                        aria-invalid="false" value="{$item.attr_value_name}" onchange="updateTable()">
                                 <a class="btn btn-xs btn-warning remove_lv2">删除</a>
                             </div>
@@ -47,7 +47,7 @@
 
         <div class="control-group" id="lv_table_con" style="display: none;">
             <label class="control-label">规格项目表</label>
-            <input type="number" id="getprice" placeholder="批量价格" onkeyup="getprices()" class="input-style">
+            <input type="number" id="getprice" oninput="removeSpaces(this)" placeholder="批量价格" onkeyup="getprices()" class="input-style">
             <input type="number" id="getnumber" placeholder="批量库存" onkeyup="getnumbers()" class="input-style">
 
 
@@ -67,12 +67,16 @@
 </div>
 <script src="__STATIC__/js/admin.js"></script>
 <script>
+    function removeSpaces(input) {
+        input.value = input.value.replace(/\s/g, ''); // 使用正则表达式替换所有空格
+    }
+
     layui.use(['layer', 'form'], function () {
         var layer = layui.layer, form = layui.form;
         var lv1HTML = '<div class="control-group lv1">' +
             '<label class="control-label">规格名称</label>' +
             '<div>' +
-            '<input type="text" name="lv1[]" placeholder="规格名称" class="input_lv1 input-style" onchange="updateTable()">' +
+            '<input type="text" name="lv1[]" placeholder="规格名称" oninput="removeSpaces(this)" class="input_lv1 input-style" onchange="updateTable()">' +
             '<a class="btn btn-xs btn-success add_lv2" style="margin-left: 5px">添加规格值</a>' +
             '<a class="btn btn-xs btn-warning remove_lv1" style="margin-left: 5px">删除规格</a>' +
             '</div>' +
@@ -80,7 +84,7 @@
             '</div>';
 
         var lv2HTML = '<div style="margin-top: 5px;">' +
-            '<input type="text" name="lv2[]" placeholder="规格值名称" class="input_lv2 input-style" onchange="updateTable()">' +
+            '<input type="text" name="lv2[]" placeholder="规格值名称" oninput="removeSpaces(this)" class="input_lv2 input-style" onchange="updateTable()">' +
             '<a class="btn btn-xs btn-warning remove_lv2" style="margin-left: 5px">删除</a>' +
             '</div>';
 
@@ -251,6 +255,11 @@
             var this_image = '';
             var this_image_url = '';
 
+            console.log("sku_value[new_name]")
+            console.log(sku_value[new_name]);
+            console.log("new_name")
+            console.log(new_name);
+
             if (sku_value[new_name] != undefined) {
                 this_price = sku_value[new_name][0];
                 this_stock = sku_value[new_name][1];
@@ -261,6 +270,14 @@
             } else {
                 this_image_url = 'https://oss.ausite.cn/kf152/admin/20240130/e81c87d7c1b69ff5ab38c05782145867.png';
             }
+
+            console.log("sku_value")
+            console.log(sku_value)
+            console.log("this_price" + this_price)
+            console.log("this_stock" + this_stock)
+            console.log("this_sku_id" + this_sku_id)
+            console.log("this_image" + this_image)
+            console.log("this_image_url" + this_image_url)
 
 
             var image_key = (1000000 + i);

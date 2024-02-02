@@ -356,20 +356,17 @@ class ShopGoodsController extends BaseController
             //            $params['goods_name'] = $goods_info['goods_name'];
 
 
-            if (empty($params['lv1'])) {
-                //删除所有规格
-                $SkuModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
-                $AttrModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
-                $AttrValueModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
+            //首先将所有规格状态改为0
+            $map   = [];
+            $map[] = ['goods_id', '=', $goods_id];
+            $SkuModel->where($map)->save(['status' => 0]);
+            $AttrModel->where($map)->save(['status' => 0]);
+            $AttrValueModel->where($map)->save(['status' => 0]);
+            //删除所有规格
+            if (empty($params['lv1'])) $this->success('保存成功');
 
-                // $SkuModel->where(['goods_id' => $goods_id])->delete();
-                // $AttrModel->where(['goods_id' => $goods_id])->delete();
-                // $AttrValueModel->where(['goods_id' => $goods_id])->delete();
 
-                $this->success('保存成功');
-            }
             $lv1 = $params['lv1'];
-
             unset($params['goods_id'], $params['lv2'], $params['lv1']);
 
             $shop_id = 0;
@@ -378,72 +375,148 @@ class ShopGoodsController extends BaseController
             if (empty($params)) $this->error('请添加数据');
 
             foreach ($params as $key => $price) {
+
                 $one_attr_list = [];
-                $key_arr       = explode('_', $key);
+                $key_arr       = $this->getParams($key, '_');
 
                 foreach ($key_arr as $attr_key => $value) {
                     $attr_name       = $lv1[$attr_key];
-                    $one_attr_list[] = ['attr_id' => '', 'attr_name' => $attr_name, 'attr_value_id' => '', 'attr_value_name' => $value];
+                    $one_attr_list[] = [
+                        'attr_id'         => '',
+                        'attr_name'       => $attr_name,
+                        'attr_value_id'   => '',
+                        'attr_value_name' => $value,
+                        'image'           => $price['image'],
+                    ];
                 }
-                $attr[] = ['attr_list' => $one_attr_list, 'price' => $price['price'], 'sku_id' => $price['sku_id'], 'stock' => $price['stock'], 'image' => $price['image']];
+
+                //暂存一下,后续需要使用
+                $attr[] = [
+                    'attr_list' => $one_attr_list,
+                    'price'     => $price['price'],
+                    'sku_id'    => $price['sku_id'],
+                    'stock'     => $price['stock'],
+                    'image'     => $price['image'],
+                ];
             }
+
+
             if (!empty($attr) && is_array($attr)) {
                 //有规格
                 //插入规格 规格值
                 //插入sku
-                $SkuModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
-                $AttrModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
-                $AttrValueModel->where(['goods_id' => $goods_id])->save(['status' => 0]);
-
-                // $SkuModel->where(['goods_id' => $goods_id])->delete();
-                // $AttrModel->where(['goods_id' => $goods_id])->delete();
-                // $AttrValueModel->where(['goods_id' => $goods_id])->delete();
 
                 foreach ($attr as $key => $value) {
                     $sku_id = $value['sku_id'];
                     if (empty($sku_id)) {
-                        $sku_id = $SkuModel->insertGetId(['goods_id' => $goods_id, 'image' => $value['image'], 'price' => $value['price'], 'stock' => $value['stock'], 'create_time' => time(), 'goods_name' => $goods_info['goods_name']]);
+                        //新增
+                        $sku_id = $SkuModel->insertGetId([
+                            'goods_id'    => $goods_id,
+                            'price'       => $value['price'],
+                            'stock'       => $value['stock'],
+                            'image'       => $value['image'],
+                            'shop_id'     => $goods_info['shop_id'],
+                            'goods_name'  => $goods_info['goods_name'],
+                            'status'     => 1,
+                            'create_time' => time(),
+                        ]);
                     } else {
-                        $SkuModel->where(['id' => $sku_id])->save(['goods_id' => $goods_id, 'image' => $value['image'], 'price' => $value['price'], 'stock' => $value['stock'], 'status' => 1, 'shop_id' => $goods_info['shop_id'], 'goods_name' => $goods_info['goods_name']]);
+                        //更新
+                        $SkuModel->where('id', '=', $sku_id)->save([
+                            'goods_id'   => $goods_id,
+                            'price'      => $value['price'],
+                            'stock'      => $value['stock'],
+                            'image'      => $value['image'],
+                            'status'     => 1,
+                            'shop_id'    => $goods_info['shop_id'],
+                            'goods_name' => $goods_info['goods_name']
+                        ]);
                     }
 
                     //sku attr先设置为0
-                    $SkuAttrModel->where(['sku_id' => $sku_id])->save(['status' => 0]);
+                    $SkuAttrModel->where('sku_id', '=', $sku_id)->save(['status' => 0]);
                     $attr_list = $value['attr_list'];
                     foreach ($attr_list as $v) {
                         $attr_name = $v['attr_name'];
                         $attr_id   = $v['attr_id'];
                         if (empty($attr_id)) {
-                            $attr_info = $AttrModel->where(['attr_name' => $attr_name, 'goods_id' => $goods_id])->find();
+                            $map2      = [];
+                            $map2[]    = ['attr_name', '=', $attr_name];
+                            $map2[]    = ['goods_id', '=', $goods_id];
+                            $attr_info = $AttrModel->where($map2)->find();
                             if (!empty($attr_info)) {
-                                $AttrModel->where(['attr_name' => $attr_name, 'goods_id' => $goods_id])->save(['status' => 1]);
+                                $map3   = [];
+                                $map3[] = ['attr_name', '=', $attr_name];
+                                $map3[] = ['goods_id', '=', $goods_id];
+                                $AttrModel->where($map3)->save(['status' => 1]);
                                 $attr_id = $attr_info['id'];
                             } else {
-                                $attr_id = $AttrModel->insertGetId(['attr_name' => $attr_name, 'goods_id' => $goods_id, 'shop_id' => $shop_id, 'create_time' => time()]);
+                                $attr_id = $AttrModel->insertGetId([
+                                    'attr_name'   => $attr_name,
+                                    'goods_id'    => $goods_id,
+                                    'shop_id'     => $shop_id,
+                                    'create_time' => time()
+                                ]);
                             }
                         } else {
-                            $AttrModel->where(['id' => $attr_id])->save(['status' => 1, 'attr_name' => $attr_name, 'goods_id' => $goods_id, 'shop_id' => $shop_id, 'create_time' => time()]);
+                            $AttrModel->where('id', '=', $attr_id)->save([
+                                'status'      => 1,
+                                'attr_name'   => $attr_name,
+                                'goods_id'    => $goods_id,
+                                'shop_id'     => $shop_id,
+                                'create_time' => time()
+                            ]);
                         }
                         $attr_value_id = $v['attr_value_id'];
 
                         $attr_value_name = $v['attr_value_name'];
                         if (empty($attr_value_id)) {
-                            $attr_value_info = $AttrValueModel->where(['goods_id' => $goods_id, 'attr_id' => $attr_id, 'attr_value_name' => $attr_value_name])->find();
+                            $map4            = [];
+                            $map4[]          = ['goods_id', '=', $goods_id];
+                            $map4[]          = ['attr_id', '=', $attr_id];
+                            $map4[]          = ['attr_value_name', '=', $attr_value_name];
+                            $attr_value_info = $AttrValueModel->where($map4)->find();
                             if (!empty($attr_value_info)) {
-                                $AttrValueModel->where(['goods_id' => $goods_id, 'attr_id' => $attr_id, 'attr_value_name' => $attr_value_name])->save(['status' => 1]);
+                                $map5   = [];
+                                $map5[] = ['goods_id', '=', $goods_id];
+                                $map5[] = ['attr_id', '=', $attr_id];
+                                $map5[] = ['attr_value_name', '=', $attr_value_name];
+                                $AttrValueModel->where($map5)->save(['status' => 1]);
                                 $attr_value_id = $attr_value_info['id'];
                             } else {
-                                $attr_value_id = $AttrValueModel->insertGetId(['goods_id' => $goods_id, 'attr_id' => $attr_id, 'attr_value_name' => $attr_value_name, 'shop_id' => $shop_id]);
+                                $attr_value_id = $AttrValueModel->insertGetId([
+                                    'goods_id'        => $goods_id,
+                                    'attr_id'         => $attr_id,
+                                    'attr_value_name' => $attr_value_name,
+                                    'shop_id'         => $shop_id
+                                ]);
                             }
                         } else {
-                            $AttrValueModel->where(['id' => $attr_value_id])->save(['status' => 1, 'goods_id' => $goods_id, 'attr_id' => $attr_id, 'attr_value_name' => $attr_value_name]);
+                            $AttrValueModel->where('id', '=', $attr_value_id)->save([
+                                'status'          => 1,
+                                'goods_id'        => $goods_id,
+                                'attr_id'         => $attr_id,
+                                'attr_value_name' => $attr_value_name
+                            ]);
                         }
-
-                        $sku_attr_info = $SkuAttrModel->where(['sku_id' => $sku_id, 'attr_id' => $attr_id, 'attr_value_id' => $attr_value_id])->find();
+                        $map6          = [];
+                        $map6[]        = ['sku_id', '=', $sku_id];
+                        $map6[]        = ['attr_id', '=', $attr_id];
+                        $map6[]        = ['attr_value_id', '=', $attr_value_id];
+                        $sku_attr_info = $SkuAttrModel->where($map6)->find();
                         if (empty($sku_attr_info)) {
-                            $SkuAttrModel->insert(['sku_id' => $sku_id, 'attr_id' => $attr_id, 'attr_value_id' => $attr_value_id, 'goods_id' => $goods_id]);
+                            $SkuAttrModel->insert([
+                                'sku_id'        => $sku_id,
+                                'attr_id'       => $attr_id,
+                                'attr_value_id' => $attr_value_id,
+                                'goods_id'      => $goods_id
+                            ]);
                         } else {
-                            $SkuAttrModel->where(['sku_id' => $sku_id, 'attr_id' => $attr_id, 'attr_value_id' => $attr_value_id])->update(['status' => 1]);
+                            $map7   = [];
+                            $map7[] = ['sku_id', '=', $sku_id];
+                            $map7[] = ['attr_id', '=', $attr_id];
+                            $map7[] = ['attr_value_id', '=', $attr_value_id];
+                            $SkuAttrModel->where($map7)->update(['status' => 1]);
                         }
                     }
                 }

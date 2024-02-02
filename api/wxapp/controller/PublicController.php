@@ -83,8 +83,9 @@ class PublicController extends AuthController
      */
     public function index()
     {
-        Cache::set('order_notification_admin', time());
-        dump(cmf_order_sn(6));
+        $a = "纳米好 代收点";
+        $c = $this->getParams($a, '_');
+        dump($c);
         exit();
     }
 
@@ -596,7 +597,6 @@ class PublicController extends AuthController
 
         return @mkdir($dir, $mode);
     }
-
 
 
     /**

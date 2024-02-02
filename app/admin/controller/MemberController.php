@@ -58,7 +58,7 @@ class MemberController extends BaseController
 
         $where = [];
         if ($params['name']) $where[] = ['nickname|phone', 'like', "%" . $params['name'] . "%"];
-        $result = $MemberInit->get_list_paginate($params, $where);
+        $result = $MemberInit->get_list_paginate($where);
 
         $this->assign("list", $result);
         $this->assign('page', $result->render());//单独提取分页出来
