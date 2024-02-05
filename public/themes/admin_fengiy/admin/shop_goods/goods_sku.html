@@ -235,7 +235,7 @@
 
                 var text = $(lv1Arr[j]).parents('.lv1').find('.input_lv2').eq(n).val();
                 if (j != lv1Arr.length - 1) {
-                    name += text + '_';
+                    name += text + '*!';
                 } else {
                     name += text;
                 }
@@ -245,20 +245,15 @@
                 }
             }
 
-            var name_arr = name.split("_");
+            var name_arr = name.split("*!");
             name_arr.sort();
-            var new_name = name_arr.join('_');
+            var new_name = name_arr.join('*!');
 
             var this_price = 0;
             var this_stock = 0;
             var this_sku_id = 0;
             var this_image = '';
             var this_image_url = '';
-
-            console.log("sku_value[new_name]")
-            console.log(sku_value[new_name]);
-            console.log("new_name")
-            console.log(new_name);
 
             if (sku_value[new_name] != undefined) {
                 this_price = sku_value[new_name][0];
@@ -271,13 +266,6 @@
                 this_image_url = 'https://oss.ausite.cn/kf152/admin/20240130/e81c87d7c1b69ff5ab38c05782145867.png';
             }
 
-            console.log("sku_value")
-            console.log(sku_value)
-            console.log("this_price" + this_price)
-            console.log("this_stock" + this_stock)
-            console.log("this_sku_id" + this_sku_id)
-            console.log("this_image" + this_image)
-            console.log("this_image_url" + this_image_url)
 
 
             var image_key = (1000000 + i);

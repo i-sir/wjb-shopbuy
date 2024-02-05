@@ -377,7 +377,8 @@ class ShopGoodsController extends BaseController
             foreach ($params as $key => $price) {
 
                 $one_attr_list = [];
-                $key_arr       = $this->getParams($key, '_');
+                $key           = str_replace('_', '.', $key);
+                $key_arr       = explode('*!', $key);
 
                 foreach ($key_arr as $attr_key => $value) {
                     $attr_name       = $lv1[$attr_key];
@@ -417,7 +418,7 @@ class ShopGoodsController extends BaseController
                             'image'       => $value['image'],
                             'shop_id'     => $goods_info['shop_id'],
                             'goods_name'  => $goods_info['goods_name'],
-                            'status'     => 1,
+                            'status'      => 1,
                             'create_time' => time(),
                         ]);
                     } else {
