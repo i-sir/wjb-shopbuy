@@ -341,21 +341,33 @@ class ShopOrderController extends AuthController
         $coupon_amount = 0;//优惠金额
         $total_amount  = 0;//订单总金额,实际支付金额+优惠金额
 
-        //详情信息
+        //下单,生成订单
         if ($params['cart_ids']) {
-            //购物车下单
+            /**
+             * 购物车下单
+             */
             $cart = $ShopCartModel->where('id', 'in', $params['cart_ids'])->select();
             if (!count($cart)) $this->error('购物车信息错误!');
 
 
             foreach ($cart as $key => $val) {
-                $sku_info = $SkuModel->where('id', '=', $val['sku_id'])->find();
-                if ($sku_info['stock'] < $val['count']) $this->error('库存不足请重试!');
-
-                //扣除库存
-                $StockInit->dec_stock($sku_info['id'], $val['count'], $sku_info['goods_id']);
-
+                //商品信息
                 $goods_info = $ShopGoodsModel->where('id', '=', $val['goods_id'])->find();
+
+                //获取商品价格
+                if ($val['sku_id']) {
+                    $sku_info = $SkuModel->where('id', '=', $val['sku_id'])->find();
+                    if ($sku_info['stock'] < $val['count']) $this->error('库存不足请重试!');
+                } elseif (empty($val['sku_id'])) {
+                    //无规格
+                    $sku_info['id']    = 0;
+                    $sku_info['price'] = $goods_info['price'];
+                    $sku_info['image'] = $goods_info['image'];
+                    if ($goods_info['stock'] < $val['count']) $this->error('库存不足请重试!');
+                }
+
+                //扣除库存 , 规格id可以为空,数量和商品id必须存在
+                $StockInit->dec_stock($sku_info['id'], $val['count'], $val['goods_id']);
 
                 //商品信息
                 $order_detail[$key]['user_id']      = $this->user_id;
@@ -389,15 +401,28 @@ class ShopOrderController extends AuthController
             $ShopCartModel->destroy($params['cart_ids']);
 
         } else {
-            //单独购买
-            $sku_info = $SkuModel->where('id', '=', $params['sku_id'])->find();
-            if ($sku_info['stock'] < $params['count']) $this->error('库存不足请重试!');
+            /**
+             * 单独购买
+             */
+
+
+            //商品信息
+            $goods_info = $ShopGoodsModel->where('id', '=', $params['goods_id'])->find();
+
+            //获取商品价格
+            if ($params['sku_id']) {
+                $sku_info = $SkuModel->where('id', '=', $params['sku_id'])->find();
+                if ($sku_info['stock'] < $params['count']) $this->error('库存不足请重试!');
+            } elseif (empty($params['sku_id'])) {
+                $sku_info['id']    = 0;
+                $sku_info['price'] = $goods_info['price'];
+                $sku_info['image'] = $goods_info['image'];
+                if ($goods_info['stock'] < $params['count']) $this->error('库存不足请重试!');
+            }
+
 
             //扣除库存
-            $StockInit->dec_stock($sku_info['id'], $params['count'], $sku_info['goods_id']);
-
-
-            $goods_info = $ShopGoodsModel->where('id', '=', $sku_info['goods_id'])->find();
+            $StockInit->dec_stock($sku_info['id'], $params['count'], $params['goods_id']);
 
 
             //商品详情信息
@@ -514,6 +539,7 @@ class ShopOrderController extends AuthController
 
         $this->success("取消成功");
     }
+
 
     /**
      * 确定收货

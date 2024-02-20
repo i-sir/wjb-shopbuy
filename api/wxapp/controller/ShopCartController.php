@@ -232,12 +232,17 @@ class ShopCartController extends AuthController
      *     @OA\Response(response="200", description="An example resource"),
      *     @OA\Response(response="default", description="An example resource")
      * )
+     *
+     * https://kf152.aulod.com/api/wxapp/shop_cart/find_cart_list
+     *
      */
     public function find_cart_list()
     {
         $this->checkAuth();
 
-        $ShopCartModel = new \initmodel\ShopCartModel();
+        $ShopCartModel     = new \initmodel\ShopCartModel();//购物车
+        $ShopGoodsSkuModel = new \initmodel\sku\ShopGoodsSkuModel();//sku
+        $ShopGoodsModel    = new \initmodel\ShopGoodsModel();//商品
 
 
         $params  = $this->request->param();
@@ -248,20 +253,41 @@ class ShopCartController extends AuthController
 
         //if ($params['shop_id']) $where[] = ['c.shop_id', '=', $params['shop_id']];
 
-
+        //无规格,多规格购物车
         $result = $ShopCartModel->alias('c')
             ->join("shop_goods g", "c.goods_id=g.id")
-            ->join("shop_goods_sku s", "c.sku_id=s.id")
-            ->field("c.*,g.goods_name,g.image,s.price,s.stock")
+            //->join("shop_goods_sku s", "c.sku_id=s.id")
+            ->field("c.*,g.goods_name,g.image")
             ->where($where)
             ->order('c.id desc')
             ->select()
-            ->each(function ($item, $key) {
+            ->each(function ($item, $key) use ($ShopGoodsSkuModel, $ShopGoodsModel) {
 
+                //封面图
                 if ($item['image']) $item['image'] = cmf_get_asset_url($item['image']);
 
+
+                //无规格,读取商品价格和库存
+                if (empty($item['sku_id'])) {
+                    $goods_info    = $ShopGoodsModel->where('id', '=', $item['goods_id'])->find();
+                    $item['price'] = $goods_info['price'];
+                    $item['stock'] = $goods_info['stock'];
+                }
+
+
+                //有规格,读取规格价格和库存
+                if ($item['sku_id']) {
+                    $sku_info      = $ShopGoodsSkuModel->where('id', '=', $item['sku_id'])->find();
+                    $item['price'] = $sku_info['price'];
+                    $item['stock'] = $sku_info['stock'];
+                }
+
+
+                //前端为选中状态
                 $item['show']    = false;
                 $item['checked'] = false;
+
+
                 return $item;
             });
 

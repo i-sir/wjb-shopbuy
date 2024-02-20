@@ -101,7 +101,9 @@
                                                 <div class="title">
                                                     {$goods.goods_name}
                                                 </div>
-                                                <span class="tags">{$goods.sku_name}</span>
+                                                <if condition="$goods.sku_name">
+                                                    <span class="tags">{$goods.sku_name}</span>
+                                                </if>
                                             </td>
                                             <td width="15%" class="text-center">&yen; {$goods.goods_price}</td>
                                             <td width="15%" class="text-center">{$goods.count}</td>

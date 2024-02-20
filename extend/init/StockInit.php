@@ -32,7 +32,10 @@ class StockInit
         $ShopStockModel = new \initmodel\ShopStockModel();
 
         //增加对应库存规格
-        $SkuModel->where('id', '=', $sku_id)->inc('stock', $count)->update();
+        if ($sku_id) $SkuModel->where('id', '=', $sku_id)->inc('stock', $count)->update();
+        if (empty($sku_id) && $goods_id) $ShopGoodsModel->where('id', '=', $goods_id)->inc('stock', $count)->update();
+
+
         //售出数量扣除
         $ShopGoodsModel->where('id', '=', $goods_id)->dec('sell_count', $count)->update();
 
@@ -62,7 +65,10 @@ class StockInit
         $ShopStockModel = new \initmodel\ShopStockModel();
 
         //扣除对应库存规格
-        $SkuModel->where('id', '=', $sku_id)->dec('stock', $count)->update();
+        if ($sku_id) $SkuModel->where('id', '=', $sku_id)->dec('stock', $count)->update();
+        if (empty($sku_id) && $goods_id) $ShopGoodsModel->where('id', '=', $goods_id)->dec('stock', $count)->update();
+
+
         //售出数量增加
         $ShopGoodsModel->where('id', '=', $goods_id)->inc('sell_count', $count)->update();
 

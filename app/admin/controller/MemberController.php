@@ -269,6 +269,10 @@ class MemberController extends BaseController
         $map[] = $this->getBetweenTime($params['beginTime'], $params['endTime']);
         if ($params['name']) $map[] = ['content', 'like', '%' . $params['name'] . '%'];
 
+
+        //导出数据
+        if ($params["is_export"]) $this->export_excel_use($map, $params, $name);
+
         $type   = [1 => '收入', 2 => '支出'];
         $result = Db::name($name)
             ->where($map)
@@ -309,5 +313,57 @@ class MemberController extends BaseController
 
         return $this->fetch();
     }
+
+
+    /**
+     * 导出数据 export_excel_use
+     * @param array $where 条件
+     */
+    public function export_excel_use($where = [], $params = [], $name)
+    {
+        $type   = [1 => '收入', 2 => '支出'];
+        $result = Db::name($name)
+            ->where($where)
+            ->order('id desc')
+            ->select();
+
+        $result = $result->toArray();
+
+        foreach ($result as $k => &$item) {
+            //用户信息
+            $item['user_info'] = Db::name('member')->find($item['user_id']);
+
+            //导出基本信息
+            $item["create_time"] = date("Y-m-d H:i:s", $item["create_time"]);
+            $item["update_time"] = date("Y-m-d H:i:s", $item["update_time"]);
+            $item['type_name']   = $type[$item['type']];
+
+            //用户信息
+            $user_info        = $item['user_info'];
+            $item['userInfo'] = "(ID:{$user_info['id']}) {$user_info['nickname']}  {$user_info['phone']}";
+        }
+
+        $headArrValue = [
+            ["rowName" => "ID", "rowVal" => "id", "width" => 10],
+            ["rowName" => "用户信息", "rowVal" => "userInfo", "width" => 30],
+            ["rowName" => "类型", "rowVal" => "type_name", "width" => 10],
+            ["rowName" => "说明", "rowVal" => "content", "width" => 10],
+            ["rowName" => "变得值", "rowVal" => "price", "width" => 10],
+            ["rowName" => "变动前", "rowVal" => "before", "width" => 10],
+            ["rowName" => "变动后", "rowVal" => "after", "width" => 10],
+            ["rowName" => "创建时间", "rowVal" => "create_time", "width" => 30],
+        ];
+
+
+        //副标题 纵单元格
+        //        $subtitle = [
+        //            ["rowName" => "列1", "acrossCells" => 2],
+        //            ["rowName" => "列2", "acrossCells" => 2],
+        //        ];
+
+        $Excel = new ExcelController();
+        $Excel->excelExports($result, $headArrValue, ["fileName" => "操作记录"]);
+    }
+
 
 }
