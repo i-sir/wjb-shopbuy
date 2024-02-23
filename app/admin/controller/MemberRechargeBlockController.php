@@ -49,6 +49,8 @@ class MemberRechargeBlockController extends BaseController
         }
         $this->params_url = substr_replace($this->params_url, '?', 0, 1);
 
+        $MemberRechargeBlockInit = new \init\MemberRechargeBlockInit();//充值卡管理    (ps:InitController)
+        $this->assign('status_list', $MemberRechargeBlockInit->status_list);
 
     }
 
@@ -82,6 +84,8 @@ class MemberRechargeBlockController extends BaseController
 
         $result = $MemberRechargeBlockInit->get_list_paginate($where, "id desc", $params, true);
 
+
+        $this->assign("total", $result->total());
         $this->assign("list", $result);
         $this->assign("page", $result->render());//单独提取分页出来
 
@@ -111,13 +115,17 @@ class MemberRechargeBlockController extends BaseController
 
         $where = [];
         if ($params["name"]) $where[] = ["balance|code", "like", "%{$params['name']}%"];
-
+        if ($params['status']) $where[] = ["status", "=", $params['status']];
 
         //导出数据
         if ($params["is_export"]) $this->export_excel($where, $params);
 
-        $result = $MemberRechargeBlockInit->get_list_paginate($where, "id desc", $params, true);
+        $result       = $MemberRechargeBlockInit->get_list_paginate($where, "id desc", $params, true);
+        $total_amount = $MemberRechargeBlockModel->where($where)->sum('balance');
 
+
+        $this->assign("total", $result->total());
+        $this->assign("total_amount", $total_amount);
         $this->assign("list", $result);
         $this->assign("page", $result->render());//单独提取分页出来
 
@@ -273,7 +281,9 @@ class MemberRechargeBlockController extends BaseController
         $MemberRechargeBlockInit  = new \init\MemberRechargeBlockInit();//充值卡管理   (ps:InitController)
         $MemberRechargeBlockModel = new \initmodel\MemberRechargeBlockModel(); //充值卡管理   (ps:InitModel)
 
-        $result = $MemberRechargeBlockInit->get_list($where, "id desc", $params);
+        $result       = $MemberRechargeBlockInit->get_list($where, "id desc", $params);
+        $total_amount = $MemberRechargeBlockModel->where($where)->sum('balance');
+        $total        = count($result);
 
         $result = $result->toArray();
 
@@ -299,13 +309,13 @@ class MemberRechargeBlockController extends BaseController
 
 
         //副标题 纵单元格
-        //        $subtitle = [
-        //            ["rowName" => "列1", "acrossCells" => 2],
-        //            ["rowName" => "列2", "acrossCells" => 2],
-        //        ];
+        $subtitle = [
+            ["rowName" => "总数量:{$total}", "acrossCells" => 3],
+            ["rowName" => "总金额:{$total_amount}", "acrossCells" => 3],
+        ];
 
         $Excel = new ExcelController();
-        $Excel->excelExports($result, $headArrValue, ["fileName" => "充值卡导出"]);
+        $Excel->excelExports($result, $headArrValue, ["fileName" => "充值卡导出"], $subtitle);
     }
 
 

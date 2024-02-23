@@ -10,7 +10,7 @@
             <li><a href="{:url('add',['params'=>$params])}">添加</a></li>
         </if>
 
-        <li><a href="{:url('use',['use'=>1])}">已使用</a></li>
+        <!--        <li><a href="{:url('use',['use'=>1])}">已使用</a></li>-->
     </ul>
 
     <form class="well form-inline margin-top-20 layui-form ajax-form w-form-search" method="get" autocomplete="off"
@@ -27,12 +27,39 @@
             </div>
         </div>
 
+        状态:
+        <div class="form-group">
+            <div class="layui-form-item">
+                <div class="col-md-6 col-sm-10" style="z-index: 2000;display: flex;margin-top: 10px;width: 180px;">
+                    <select name="status" lay-search>
+                        <option value=""
+                        <if condition="input('request.status/s','') eq '' ">selected</if>
+                        >暂不选择</option>
+
+                        <foreach name="status_list" item="vo" key="key">
+                            <option value="{$key}"
+                            <if condition="input('request.status/s','') eq $key ">selected</if>
+                            >{$vo}</option>
+                        </foreach>
+
+
+                    </select>
+                </div>
+            </div>
+        </div>
         <input type="submit" class="btn btn-primary" value="搜索" style="margin-left: 10px"/>
 
         <a type="button" class="btn btn-success ajax-export" href="javascript:;">导出</a>
         <a class="btn btn-danger" href="{:url('index',array('params'=>$params))}">清空</a>
         <input type="hidden" name="is_export" class="is_export" value="0">
 
+        <br>
+        <p>
+            总数量:{$total}
+        </p>
+        <p>
+            总金额:{$total_amount}
+        </p>
     </form>
 
 
