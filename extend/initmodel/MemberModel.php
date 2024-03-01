@@ -50,7 +50,7 @@ class MemberModel extends Model
      * @param $content    备注内容
      * @param $order_id   订单id
      * @param $order_num  订单单号
-     * @param $order_type 订单类型   100后台操作  10兑换卡  20充值
+     * @param $order_type 订单类型   100后台操作  10兑换卡  20充值  30订单未支付 40取消订单
      * @return void
      * @throws \think\db\exception\DbException
      */

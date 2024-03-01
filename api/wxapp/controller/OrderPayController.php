@@ -59,7 +59,7 @@ class OrderPayController extends AuthController
      * 	   @OA\Parameter(
      *         name="pay_type",
      *         in="query",
-     *         description="支付方式:1微信支付,2余额支付",
+     *         description="支付方式:1微信支付,2余额支付,3组合支付",
      *         required=false,
      *         @OA\Schema(
      *             type="string",
@@ -155,6 +155,19 @@ class OrderPayController extends AuthController
             $this->success('支付成功!', ['order_num' => $order['order_num']]);
         }
 
+        //3余额+微信支付
+        if ($params['pay_type'] == 3) {
+            //先扣除,余额(下单时候已扣除) ,在微信支付,如果没有支付,返回余额
+
+            $amount  = $order['amount'];//微信支付金额
+            //支付记录插入一条记录
+            $pay_num = $OrderPayModel->add($openid, $order_num, $amount, $params['order_type'], 2);
+
+
+            $res = $Pay->wx_pay_mini($pay_num, $amount, $openid);
+            if ($res['code'] != 1) $this->error($res['msg']);
+            $this->success('请求成功', $res['data']);
+        }
 
     }
 

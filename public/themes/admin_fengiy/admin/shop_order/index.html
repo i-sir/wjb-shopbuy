@@ -31,14 +31,20 @@
     </form>
     <div class="layui-tab layui-tab-brief" lay-filter="LAY-order-tab">
         <ul class="layui-tab-title order-tab">
-            <li <if condition="!$status">class="layui-this"</if> >
-            <a href="{:url('index',array('order_num'=>$order_num,'goods_name'=>$goods_name,'order_date'=>$order_date))}" style='text-decoration:none;color: inherit'>
+            <li
+            <if condition="!$status">class="layui-this"</if>
+            >
+            <a href="{:url('index',array('order_num'=>$order_num,'goods_name'=>$goods_name,'order_date'=>$order_date))}"
+               style='text-decoration:none;color: inherit'>
                 全部
             </a>
             </li>
             <foreach name="count" key="key" item="vo">
-                <li <if condition="$vo.key == $status">class="layui-this"</if> >
-                <a href="{:url('index',array('status'=>$vo.key,'order_num'=>$order_num,'goods_name'=>$goods_name,'order_date'=>$order_date))}" style='text-decoration:none;color: inherit'>
+                <li
+                <if condition="$vo.key == $status">class="layui-this"</if>
+                >
+                <a href="{:url('index',array('status'=>$vo.key,'order_num'=>$order_num,'goods_name'=>$goods_name,'order_date'=>$order_date))}"
+                   style='text-decoration:none;color: inherit'>
                     {$vo.name}({$vo.count})
                 </a>
                 </li>
@@ -73,7 +79,8 @@
                         <td colspan="4">
                             (ID:{$vo.id})
                             <b> {$vo.create_time|date="Y-m-d H:i"}</b>
-                            <span class="order_num" style="margin: 0 10px" onclick="copyContent('{$vo.order_num}')"><cite>订单号：</cite>{$vo.order_num}</span>
+                            <span class="order_num" style="margin: 0 10px"
+                                  onclick="copyContent('{$vo.order_num}')"><cite>订单号：</cite>{$vo.order_num}</span>
                             <img class="layui-circle" src="{$vo.user_info.avatar}" alt="" width="20" height="20">
                             <span style="margin-right: 10px;" ondblclick="copyContent('{$vo.user_info.openid}')">{$vo.user_info.nickname}({$vo.user_id})</span>
                             <if condition="!empty($vo.remark)">
@@ -91,7 +98,7 @@
                                 <notempty name="$vo.goods_list">
                                     <foreach name="$vo.goods_list" item="goods" key="key">
                                         <tr>
-<!--                                            <td width="5%" class="text-center">{$vo.id}</td>-->
+                                            <!--                                            <td width="5%" class="text-center">{$vo.id}</td>-->
                                             <td width="65%">
                                                 <div class="img">
                                                     <img class="img-rounded"
@@ -113,7 +120,15 @@
                             </table>
                         </td>
                         <td class="text-center">
-                            <div class="price">&yen; {$vo.amount}</div>
+                            <if condition="$vo.pay_type==3">
+                                <div class="price">
+                                  微信:  &yen; {$vo.amount}
+                                    <br>
+                                  余额:  &yen;{$vo.balance}
+                                </div>
+                                <else/>
+                                <div class="price">&yen; {$vo.amount}</div>
+                            </if>
                             <span class="layui-badge layui-bg-green">{$vo.pay_type_text}</span>
                         </td>
                         <td class="text-center">

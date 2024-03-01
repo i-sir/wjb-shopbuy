@@ -287,6 +287,18 @@ class ShopOrderController extends AuthController
      *
      *
      *
+     *    @OA\Parameter(
+     *         name="pay_type",
+     *         in="query",
+     *         description="支付方式:1微信支付,2余额支付,3组合支付",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
      *     @OA\Response(response="200", description="An example resource"),
      *     @OA\Response(response="default", description="An example resource")
      * )
@@ -309,6 +321,8 @@ class ShopOrderController extends AuthController
         $ShopCartModel        = new \initmodel\ShopCartModel();//购物车
         $SkuModel             = new \initmodel\sku\ShopGoodsSkuModel();//sku
         $ShopGoodsModel       = new \initmodel\ShopGoodsModel();//商品
+        $MemberModel          = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
+
 
         //规格方法引入
         $StockInit = new \init\StockInit();
@@ -455,6 +469,18 @@ class ShopOrderController extends AuthController
         $params['coupon_amount'] = $coupon_amount;//优惠金额
         $params['total_amount']  = $total_amount;//订单总金额,实际支付金额+优惠金额
 
+
+        //支付方式:1微信支付,2余额支付,3组合支付
+        if ($params['pay_type'] == 3) {
+            $params['balance'] = $this->user_info['balance'];
+            $params['amount']  = round($params['amount'] - $params['balance'], 2);
+
+            //下单扣除余额,如果微信未支付,余额退回
+            $MemberModel->dec_balance($this->user_id, $params['balance'], '支付订单', 0, $order_num, 1);
+        }
+        if ($params['amount'] <= 0) $this->error('非法操作!');
+
+
         $result = $ShopOrderInit->edit_post($params);
         if (empty($result)) $this->error('失败请重试');
 
@@ -511,6 +537,7 @@ class ShopOrderController extends AuthController
         $ShopOrderModel       = new \initmodel\ShopOrderModel();//订单管理
         $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
         $StockInit            = new \init\StockInit();
+        $MemberModel          = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
 
 
         $where = [];
@@ -532,6 +559,12 @@ class ShopOrderController extends AuthController
         $order_detail = $ShopOrderDetailModel->where('order_num', '=', $params['order_num'])->select();
         foreach ($order_detail as $k => $v) {
             $StockInit->inc_stock($v['sku_id'], $v['count'], $v['goods_id']);
+        }
+
+
+        //如果余额+微信支付,微信未支付,将余额返回
+        if ($order['pay_type'] == 3) {
+            $MemberModel->inc_balance($order['user_id'], $order['balance'], '取消订单', $order['id'], $order['order_num'], 40);
         }
 
 

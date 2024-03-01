@@ -22,6 +22,7 @@ class TaskInit
         $ShopOrderModel       = new \initmodel\ShopOrderModel();//订单管理
         $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel();//订单详情
         $StockInit            = new \init\StockInit();
+        $MemberModel          = new \initmodel\MemberModel(); //会员管理  (ps:InitModel)
 
         $map        = [];
         $map[]      = ['auto_cancel_time', '<', time()];
@@ -38,6 +39,12 @@ class TaskInit
             $update['update_time'] = time();
             $update['cancel_time'] = time();
             $ShopOrderModel->where('order_num', '=', $value['order_num'])->strict(false)->update($update);
+
+            //如果余额+微信支付,微信未支付,返回余额
+            if ($value['pay_type'] == 3) {
+                $MemberModel->inc_balance($value['user_id'], $value['balance'], '未支付订单', $value['id'], $value['order_num'], 30);
+            }
+
         }
 
         echo("取消订单,执行成功\n" . cmf_random_string(40, 3) . "\n" . date('Y-m-d H:i:s') . "\n");
@@ -71,7 +78,6 @@ class TaskInit
 
         echo("更新兑换卡状态,执行成功\n" . cmf_random_string(40, 3) . "\n" . date('Y-m-d H:i:s') . "\n");
     }
-
 
 
     /**

@@ -22,7 +22,7 @@ use think\facade\Db;
 class ShopOrderInit extends Base
 {
     public $status   = [1 => '待付款', 2 => '待发货', 4 => '待收货', 8 => '已完成', 10 => '已取消'];//状态
-    public $pay_type = [1 => '微信支付', 2 => '余额支付'];//支付方式
+    public $pay_type = [1 => '微信支付', 2 => '余额支付', 3 => '组合支付'];//支付方式
 
     public $findField = '*';
     public $listField = '*';
