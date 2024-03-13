@@ -19,6 +19,7 @@ namespace api\wxapp\controller;
  */
 
 
+use plugins\weipay\lib\PayController;
 use think\facade\Db;
 use think\facade\Log;
 use think\facade\Cache;
@@ -477,8 +478,18 @@ class ShopOrderController extends AuthController
 
             //下单扣除余额,如果微信未支付,余额退回
             $MemberModel->dec_balance($this->user_id, $params['balance'], '支付订单', 0, $order_num, 1);
+            if ($params['amount'] <= 0) $this->error('非法操作!');
         }
-        if ($params['amount'] <= 0) $this->error('非法操作!');
+
+        //余额支付
+        if ($params['pay_type'] == 2) {
+            $params['balance'] = $amount;
+            if ($amount > $this->user_info['balance']) $this->error('余额不足!');
+
+            //下单扣除余额,如取消订单,余额返回
+            $MemberModel->dec_balance($this->user_id, $params['balance'], '支付订单', 0, $order_num, 1);
+            $params['amount'] = 0;
+        }
 
 
         $result = $ShopOrderInit->edit_post($params);
@@ -565,8 +576,31 @@ class ShopOrderController extends AuthController
         //如果余额+微信支付,微信未支付,将余额返回
         if ($order['pay_type'] == 3) {
             $MemberModel->inc_balance($order['user_id'], $order['balance'], '取消订单', $order['id'], $order['order_num'], 40);
+
+            //微信支付,退钱
+            $Pay           = new PayController();
+            $OrderPayModel = new \initmodel\OrderPayModel();
+            $order_num     = $OrderPayModel->add($order['openid'], $order['order_num'], 0, 0, 0, 0, 1);
+            $res           = $Pay->wx_pay_refund($order_num, $order['amount']);
+            $res           = json_decode($res['data'], true);
+            Log::write('wx_pay_refund');
+            Log::write($res);
+        }
+        //余额支付
+        if ($order['pay_type'] == 2) {
+            $MemberModel->inc_balance($order['user_id'], $order['balance'], '取消订单', $order['id'], $order['order_num'], 40);
         }
 
+        //微信支付,退钱
+        if ($order['pay_type'] == 1) {
+            $Pay           = new PayController();
+            $OrderPayModel = new \initmodel\OrderPayModel();
+            $order_num     = $OrderPayModel->add($order['openid'], $order['order_num'], 0, 0, 0,0,1);
+            $res           = $Pay->wx_pay_refund($order_num, $order['amount']);
+            $res           = json_decode($res['data'], true);
+            Log::write('wx_pay_refund');
+            Log::write($res);
+        }
 
         if (empty($result)) $this->error('失败请重试');
 

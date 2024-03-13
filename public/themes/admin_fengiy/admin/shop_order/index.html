@@ -122,11 +122,15 @@
                         <td class="text-center">
                             <if condition="$vo.pay_type==3">
                                 <div class="price">
-                                  微信:  &yen; {$vo.amount}
+                                    微信: &yen; {$vo.amount}
                                     <br>
-                                  余额:  &yen;{$vo.balance}
+                                    余额: &yen;{$vo.balance}
                                 </div>
-                                <else/>
+                            </if>
+                            <if condition="$vo.pay_type==2">
+                                <div class="price">&yen; {$vo.balance}</div>
+                            </if>
+                            <if condition="$vo.pay_type==1">
                                 <div class="price">&yen; {$vo.amount}</div>
                             </if>
                             <span class="layui-badge layui-bg-green">{$vo.pay_type_text}</span>

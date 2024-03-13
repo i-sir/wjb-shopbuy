@@ -12,7 +12,6 @@ class OrderPayController extends AuthController
     public function initialize()
     {
         parent::initialize();//初始化方法
-
     }
 
 
@@ -169,6 +168,86 @@ class OrderPayController extends AuthController
             $this->success('请求成功', $res['data']);
         }
 
+    }
+
+
+
+
+    /**
+     * 微信订单退款
+     * @OA\Post(
+     *     tags={"订单支付"},
+     *     path="/wxapp/order_pay/wx_pay_refund",
+     *
+     *
+     * 	   @OA\Parameter(
+     *         name="order_num",
+     *         in="query",
+     *         description="order_num",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
+     * 	   @OA\Parameter(
+     *         name="amount",
+     *         in="query",
+     *         description="amount",
+     *         required=false,
+     *         @OA\Schema(
+     *             type="string",
+     *         )
+     *     ),
+     *
+     *
+     *
+     *     @OA\Response(response="200", description="An example resource"),
+     *     @OA\Response(response="default", description="An example resource")
+     * )
+     *
+     *   test_environment: http://w.site/api/wxapp/order_pay/wx_pay_refund
+     *   official_environment: https://lscs001.jscxkf.net/api/wxapp/order_pay/wx_pay_refund
+     *   api: /wxapp/order_pay/wx_pay_refund
+     *
+     */
+    public function wx_pay_refund()
+    {
+        $Pay       = new PayController();
+        $order_num = $this->request->param('order_num');
+        $amount    = $this->request->param('amount');
+        $res       = $Pay->wx_pay_refund($order_num, $amount);
+        if ($res['code'] != 1) $this->error($res['msg']);
+        $this->success('请求成功', $res['data']);
+    }
+
+
+    /**
+     * 微信订单退款 测试
+     *
+     * @return void
+     *
+     *   test_environment: http://w.site/api/wxapp/order_pay/wx_pay_refund_test
+     *   official_environment: https://lscs001.jscxkf.net/api/wxapp/order_pay/wx_pay_refund_test
+     *   api: /wxapp/order_pay/wx_pay_refund_test
+     *
+     *   order_num 订单号
+     *   amount 退款金额
+     */
+    public function wx_pay_refund_test()
+    {
+        $params = $this->request->param();
+        //给用户退款
+        $Pay           = new PayController();
+        $OrderPayModel = new \initmodel\OrderPayModel();
+        $order_num     = $OrderPayModel->add($params['order_num'], 0, 2, 0, 1);
+        $res           = $Pay->wx_pay_refund($order_num, $params['amount']);
+        $res           = json_decode($res['data'], true);
+        if (!isset($res['amount'])) $this->error($res['message']);
+
+        $this->success('请求成功', $res);
     }
 
 }

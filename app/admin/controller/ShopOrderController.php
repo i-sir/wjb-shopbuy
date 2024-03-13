@@ -267,16 +267,23 @@ class ShopOrderController extends BaseController
         $params['send_time']           = time();
         $ShopOrderInit->edit_post($params);
 
- 
+        $map=[];
+        $map[]=['order_num','=',$info['order_num']];
+        $map[]=['status','=',2];
+        $pay_num = Db::name('order_pay')->where($map)->value('pay_num');
+
         //微信支付&发货
-        if ($info['pay_type'] == 1) {
+        if ($info['pay_type'] != 2) {
             $phone   = $info['phone'];
             $exp_num = $params['exp_num'];
             //发货
             $openid           = $info['openid'];
             $WeChatController = new WeChatController();
-            $res              = $WeChatController->uploadShippingInfo($info['pay_order_num'], $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
-            if ($res['code'] != 1) Log::write('uploadShippingInfo-' . $res['msg'], $info['pay_order_num']);
+            $res              = $WeChatController->uploadShippingInfo($pay_num, $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
+            if ($res) {
+                Log::write('uploadShippingInfo-');
+                Log::write($res);
+            }
         }
 
         $this->success('发货成功');

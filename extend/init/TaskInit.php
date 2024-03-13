@@ -3,6 +3,7 @@
 namespace init;
 
 use api\wxapp\controller\WeChatController;
+use plugins\weipay\lib\PayController;
 use think\facade\Db;
 use think\facade\Log;
 use think\facade\Cache;
@@ -43,7 +44,17 @@ class TaskInit
             //如果余额+微信支付,微信未支付,返回余额
             if ($value['pay_type'] == 3) {
                 $MemberModel->inc_balance($value['user_id'], $value['balance'], '未支付订单', $value['id'], $value['order_num'], 30);
+
+                //微信支付,退钱
+                $Pay           = new PayController();
+                $OrderPayModel = new \initmodel\OrderPayModel();
+                $order_num     = $OrderPayModel->add($value['openid'], $value['order_num'], 0, 0, 0, 0, 1);
+                $res           = $Pay->wx_pay_refund($order_num, $value['amount']);
+                $res           = json_decode($res['data'], true);
+                Log::write('wx_pay_refund');
+                Log::write($res);
             }
+
 
         }
 
@@ -88,6 +99,7 @@ class TaskInit
         $OrderPayModel = new \initmodel\OrderPayModel();//支付表
 
         $map   = [];
+        $map[] = ['order_type', '=', 2];//充值
         $map[] = ['is_send', '=', 2];
         $map[] = ['status', '=', 2];
         $map[] = ['pay_type', '=', 1];

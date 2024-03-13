@@ -91,12 +91,24 @@ class NotifyController extends AuthController
 
 
                 //给用户充值
-                $MemberModel->inc_balance($order['user_id'], $order['before'], '充值', $order['id'], $order['order_num'], 20);
+                $MemberModel->inc_balance($order['user_id'], $order['balance'], '充值', $order['id'], $order['order_num'], 20);
+                $data['is_send'] = 2;//通知
             }
 
 
-            $data['time'] = time();
-            Db::name('order_pay')->where('pay_num', '=', $order_num)->strict(false)->update(['pay_time' => time(), 'trade_num' => $transaction_id, 'status' => 2, 'notify' => serialize($data)]);
+            $data['time']            = time();
+            $pay_update['time']      = time();
+            $pay_update['is_send']   = $data['is_send'] ?? 1;
+            $pay_update['pay_time']  = time();
+            $pay_update['trade_num'] = $transaction_id ?? cmf_order_sn(15);
+            $pay_update['status']    = 2;
+            $pay_update['notify']    = serialize($data);
+
+
+            Db::name('order_pay')
+                ->where('pay_num', '=', $order_num)
+                ->strict(false)
+                ->update($pay_update);
 
 
             Log::write('wxPayNotify:order');
@@ -113,7 +125,7 @@ class NotifyController extends AuthController
 
 
     /**
-     * /api/wxapp/notify/wxPayNotify_test
+     * https://kf152.aulod.com/api/wxapp/notify/wxPayNotify_test?order_num=31024031317342709987987
      * 微信支付回调 测试
      */
     public function wxPayNotify_test()
@@ -165,12 +177,13 @@ class NotifyController extends AuthController
 
 
             //给用户充值
-            $MemberModel->inc_balance($order['user_id'], $order['before'], '充值', $order['id'], $order['order_num'], 20);
-            $pay_update['is_send'] = 2;//通知
+            $MemberModel->inc_balance($order['user_id'], $order['balance'], '充值', $order['id'], $order['order_num'], 20);
+            $data['is_send'] = 2;//通知
         }
 
 
         $data['time']            = time();
+        $pay_update['is_send']   = $data['is_send'] ?? 1;
         $pay_update['time']      = time();
         $pay_update['pay_time']  = time();
         $pay_update['trade_num'] = $transaction_id ?? cmf_order_sn(15);
