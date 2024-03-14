@@ -158,7 +158,7 @@ class OrderPayController extends AuthController
         if ($params['pay_type'] == 3) {
             //先扣除,余额(下单时候已扣除) ,在微信支付,如果没有支付,返回余额
 
-            $amount  = $order['amount'];//微信支付金额
+            $amount = $order['amount'];//微信支付金额
             //支付记录插入一条记录
             $pay_num = $OrderPayModel->add($openid, $order_num, $amount, $params['order_type'], 2);
 
@@ -169,8 +169,6 @@ class OrderPayController extends AuthController
         }
 
     }
-
-
 
 
     /**
@@ -208,8 +206,8 @@ class OrderPayController extends AuthController
      *     @OA\Response(response="default", description="An example resource")
      * )
      *
-     *   test_environment: http://w.site/api/wxapp/order_pay/wx_pay_refund
-     *   official_environment: https://lscs001.jscxkf.net/api/wxapp/order_pay/wx_pay_refund
+     *   test_environment: http://shopbuy.site/api/wxapp/order_pay/wx_pay_refund
+     *   official_environment: https://kf152.aulod.com/api/wxapp/order_pay/wx_pay_refund
      *   api: /wxapp/order_pay/wx_pay_refund
      *
      */
@@ -229,8 +227,8 @@ class OrderPayController extends AuthController
      *
      * @return void
      *
-     *   test_environment: http://w.site/api/wxapp/order_pay/wx_pay_refund_test
-     *   official_environment: https://lscs001.jscxkf.net/api/wxapp/order_pay/wx_pay_refund_test
+     *   test_environment: http://shopbuy.site/api/wxapp/order_pay/wx_pay_refund_test
+     *   official_environment: https://kf152.aulod.com/api/wxapp/order_pay/wx_pay_refund_test
      *   api: /wxapp/order_pay/wx_pay_refund_test
      *
      *   order_num 订单号
@@ -238,13 +236,13 @@ class OrderPayController extends AuthController
      */
     public function wx_pay_refund_test()
     {
-        $params = $this->request->param();
+        $params    = $this->request->param();
+        $order_num = '31024031306009914034738';
+        $amount    = 1;
         //给用户退款
-        $Pay           = new PayController();
-        $OrderPayModel = new \initmodel\OrderPayModel();
-        $order_num     = $OrderPayModel->add($params['order_num'], 0, 2, 0, 1);
-        $res           = $Pay->wx_pay_refund($order_num, $params['amount']);
-        $res           = json_decode($res['data'], true);
+        $Pay = new PayController();
+        $res = $Pay->wx_pay_refund($order_num, $amount);
+        $res = json_decode($res['data'], true);
         if (!isset($res['amount'])) $this->error($res['message']);
 
         $this->success('请求成功', $res);

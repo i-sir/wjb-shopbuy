@@ -78,7 +78,7 @@ class PublicController extends AuthController
     /**
      * 测试接口
      * https://kf152.aulod.com/api/wxapp/public/index
-     * https://lscs001.jscxkf.net/api/wxapp/public/index
+     * https://kf152.aulod.com/api/wxapp/public/index
      * @return void
      */
     public function index()

@@ -109,7 +109,7 @@
                         <div class="layui-form">
                             <input type="checkbox" lay-skin="switch" lay-text="是|否" lay-filter="status" name="status"
                                    value="{$vo.id}"
-                            <if condition="$vo.status == 3">checked</if>
+                            <if condition="$vo.status == 30">checked</if>
                             >
                         </div>
 
@@ -154,9 +154,9 @@
 
         form.on('switch(status)', function (data) {
             var id = data.value;
-            var status = 1;//未选中状态值
+            var status = 10;//未选中状态值
             if (this.checked) {
-                status = 3;//选中状态值
+                status = 30;//选中状态值
             }
             $.ajax({
                 url: "{:url('batch_post')}",
@@ -166,6 +166,7 @@
                     //console.log(res);
                     if (res.code == 1) {
                         layer.msg(res.msg, {icon: 1});
+                        history.go(0);
                     } else {
                         layer.msg(res.msg, {icon: 7});
                     }

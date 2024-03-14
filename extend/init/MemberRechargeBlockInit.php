@@ -211,7 +211,7 @@ class MemberRechargeBlockInit extends Base
             $end_time = strtotime($params["end_time"]);
 
             $insertAll = [];
-            for ($i = 0; $i <= $params['number']; $i++) {
+            for ($i = 1; $i <= $params['number']; $i++) {
                 $insertAll[$i]['code']        = $this->get_code();
                 $insertAll[$i]['order_num']   = cmf_order_sn(6);
                 $insertAll[$i]['balance']     = $params['balance'];
