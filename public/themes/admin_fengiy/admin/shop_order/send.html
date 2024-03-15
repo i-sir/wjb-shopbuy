@@ -1,6 +1,12 @@
 <include file="public@header"/></head>
 <body>
 <div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li class="active"><a href="{:url('send',array('order_num'=>$order_num,'id'=>$id))}">快递发货</a></li>
+        <li><a href="{:url('send2',array('order_num'=>$order_num,'id'=>$id))}">虚拟发货</a></li>
+    </ul>
+    <br>
+    <br>
     <form method="post" class="form-horizontal js-ajax-form" autocomplete="off" action="{:url('send_post')}">
 
         <div class="form-group">

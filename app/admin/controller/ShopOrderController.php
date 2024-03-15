@@ -226,8 +226,29 @@ class ShopOrderController extends BaseController
     }
 
 
-    //发货
+    //快递发货
     public function send()
+    {
+        $params        = $this->request->param();
+        $ShopOrderInit = new \init\ShopOrderInit();//订单管理
+        $where         = [];
+        $where[]       = ['id', '=', $params['id']];
+        $result        = $ShopOrderInit->get_find($where);
+        if (empty($result)) $this->error("暂无数据");
+        $toArray = $result->toArray();
+        foreach ($toArray as $k => $v) {
+            $this->assign($k, $v);
+        }
+
+        //快递公司
+        $express = Db::name('express')->select();
+        $this->assign('express', $express);
+
+        return $this->fetch();
+    }
+
+    //虚拟发货
+    public function send2()
     {
         $params        = $this->request->param();
         $ShopOrderInit = new \init\ShopOrderInit();//订单管理
@@ -267,9 +288,9 @@ class ShopOrderController extends BaseController
         $params['send_time']           = time();
         $ShopOrderInit->edit_post($params);
 
-        $map=[];
-        $map[]=['order_num','=',$info['order_num']];
-        $map[]=['status','=',2];
+        $map     = [];
+        $map[]   = ['order_num', '=', $info['order_num']];
+        $map[]   = ['status', '=', 2];
         $pay_num = Db::name('order_pay')->where($map)->value('pay_num');
 
         //微信支付&发货
@@ -279,7 +300,16 @@ class ShopOrderController extends BaseController
             //发货
             $openid           = $info['openid'];
             $WeChatController = new WeChatController();
-            $res              = $WeChatController->uploadShippingInfo($pay_num, $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
+
+
+            if ($params['is_virtual'] == 2) {
+                //虚拟发货
+                $res = $WeChatController->uploadShippingInfo($pay_num, $openid, '订单发货', 3);
+            } else {
+                //快递发货
+                $res = $WeChatController->uploadShippingInfo($pay_num, $openid, '订单发货', 1, $express_info['abbr'], $exp_num, $phone);
+            }
+
             if ($res) {
                 Log::write('uploadShippingInfo-');
                 Log::write($res);
