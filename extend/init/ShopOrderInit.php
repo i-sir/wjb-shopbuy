@@ -44,6 +44,7 @@ class ShopOrderInit extends Base
         $ShopOrderDetailModel = new \initmodel\ShopOrderDetailModel(); //订单详情   (ps:InitModel)
 
 
+
         $result = $ShopOrderModel
             ->where($where)
             ->order($order)
@@ -71,6 +72,7 @@ class ShopOrderInit extends Base
 
                 return $item;
             });
+
 
         if (!$is_admin && empty(count($result))) return false;
 

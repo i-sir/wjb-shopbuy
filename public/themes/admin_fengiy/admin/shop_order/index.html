@@ -12,7 +12,8 @@
         <li class="active"><a href="{:url('index',array('params'=>$params))}">订单列表</a></li>
     </ul>
 
-    <form class="well form-inline margin-top-20" method="get" autocomplete="off" action="{:url('index')}">
+    <form class="well form-inline margin-top-20 layui-form ajax-form w-form-search" method="get" autocomplete="off"
+          action="{:url('index')}">
         <div>
             订单号:
             <input type="text" class="form-control" name="order_num" style="width: 200px;"
@@ -25,7 +26,11 @@
             <input type="text" class="form-control" name="order_date" id="laydate-range-datetime" style="width: 260px;"
                    placeholder="请选择下单时间段" value="{$order_date}">
             <input type="submit" class="btn btn-primary" value="搜索"/>
-            <a class="btn btn-danger" href="{:url('index')}">清空</a>
+
+
+            <a type="button" class="btn btn-success ajax-export" href="javascript:;">导出</a>
+            <a class="btn btn-danger" href="{:url('index',array('params'=>$params))}">清空</a>
+            <input type="hidden" name="is_export" class="is_export" value="0">
         </div>
 
     </form>
@@ -194,9 +199,32 @@
             </table>
         </div>
     </div>
-    <div class="pagination"></div>
+    <div class="pagination">{$page|default=''}</div>
 </div>
+</body>
+</html>
 
+
+
+<script src="__STATIC__/js/admin.js"></script>
+<!--导出-->
+<script>
+    //导出
+    $(".ajax-export").click(function () {
+        //alert("正在开发中...");
+        $(".is_export").val(1);
+        $(".ajax-form").submit();
+        $(".is_export").val(0);
+        return false;
+    });
+
+    //搜索
+    $(".bt_search").click(function () {
+        $(".w-form-search").removeAttr('action');
+        $(".w-form-search").attr('action', "/index.html");
+        $(".w-form-search").submit();
+    });
+</script>
 <script>
     layui.use(function () {
         var laydate = layui.laydate,
@@ -323,7 +351,34 @@
                 }, function () {
                     layer.msg('核销成功', {icon: 1});
                 });
-            }
+            },
+
+
+            //自动发货按钮
+            'send-confirm': function () {
+                var orderId = $(this).attr("data-id"); //当前订单ID
+                console.log(orderId)
+                layer.confirm('确认配送？', {icon: 3}, function () {
+                    $.ajax({
+                        type: "POST",
+                        url: "send_post",
+                        data: {id: orderId, status: 4},
+                        success: function (res) {
+                            if (res.code == 1) {
+                                layer.msg('操作成功!', {icon: 1, time: 1000}, function () {
+                                    location.reload();
+                                });
+                            } else {
+                                layer.msg(res.msg, {icon: 7});
+                            }
+                        },
+                    })
+                }, function () {
+                    layer.msg('已取消!', {icon: 2});
+                });
+            },
+
+
         })
     })
 
@@ -433,5 +488,3 @@
     })
 
 </script>
-</body>
-</html>
