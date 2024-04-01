@@ -176,10 +176,11 @@ class MemberRechargeController extends AuthController
             if (empty($recharge_info)) $this->error('信息错误!!');
             $params['balance'] = $recharge_info['balance'];
             $params['amount']  = $recharge_info['price'];
+        }else{
+            //自定义金额充值
+            if ($params['balance']) $params['amount'] = $params['balance'];
         }
 
-        //自定义金额充值
-        if ($params['balance']) $params['amount'] = $params['balance'];
 
 
         //生成订单基本信息
