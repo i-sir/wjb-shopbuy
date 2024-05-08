@@ -416,10 +416,7 @@ class ShopOrderController extends AuthController
             $ShopCartModel->destroy($params['cart_ids']);
 
         } else {
-            /**
-             * 单独购买
-             */
-
+            /**  单独购买  */
 
             //商品信息
             $goods_info = $ShopGoodsModel->where('id', '=', $params['goods_id'])->find();
